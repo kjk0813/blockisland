@@ -1924,14 +1924,26 @@ function skipVoyage(){if(voyage)voyage.t=voyage.dur}
 function exportCode(){if(running)save();let raw=null;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){}if(!raw&&S&&running)raw=JSON.stringify(S);if(!raw)return'';return'BI1:'+btoa(unescape(encodeURIComponent(raw)))}
 function parseCode(t){t=(t||'').trim().replace(/\s+/g,'');if(!t.startsWith('BI1:'))return null;try{const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));return o&&Array.isArray(o.mons)&&o.inv&&typeof o.coins==='number'?o:null}catch(e){return null}}
 function openTransfer(){openSheet('データのひっこし',p=>{const w=el('div',{class:'parent','data-raw':''});
- w.append(el('div',{class:'small'},'別の場所（リンク版とダウンロードしたファイル、別の端末など）へセーブデータを移せます。移したい方で「コピー」し、移す先の「読み込む」欄に貼り付けてください。'));
+ w.append(el('div',{class:'small'},'別の場所（リンク版とダウンロードしたファイル、別の端末など）へセーブデータを移せます。移したい方で「ファイルに保存」（または「コピー」）し、移す先で「ファイルから読み込む」（または「読み込む」欄に貼り付け）してください。'));
  const code=exportCode();
+ {const fileName=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`blockisland-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`};
+  const fmsg=el('div',{class:'small'});
+  const download=()=>{const a=el('a',{href:URL.createObjectURL(new Blob([code],{type:'text/plain'})),download:fileName()});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);fmsg.textContent=`「${a.download}」を保存しました。ダウンロードの場所を見てください。`};
+  const sv=el('button',{class:'btn g sm'},'ファイルに保存');
+  sv.onclick=()=>{if(!code)return;let f=null;try{f=new File([code],fileName(),{type:'text/plain'})}catch(e){}
+   if(f&&navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'ブロック島のセーブデータ'}).then(()=>{fmsg.textContent='保存しました。移す先で「ファイルから読み込む」を押してください。'},e=>{if(e&&e.name==='AbortError')return;try{download()}catch(e2){fmsg.textContent='保存できませんでした。下の「コピー」を使ってください。'}});return}
+   try{download()}catch(e){fmsg.textContent='保存できませんでした。下の「コピー」を使ってください。'}};
+  w.append(el('div',{style:'font-weight:700'},'ファイルで ひっこし'));
+  const pick=el('input',{type:'file',accept:'.txt,text/plain',style:'display:none'});
+  const lf=el('button',{class:'btn w sm'},'ファイルから読み込む');lf.onclick=()=>{pick.value='';pick.click()};
+  pick.onchange=()=>{const f=pick.files&&pick.files[0];if(!f)return;f.text().then(t=>{const inp=$('#xferIn'),ld=$('#xferLoad');if(!inp||!ld)return;inp.value=t.trim();inp.dispatchEvent(new Event('input'));ld.click();ld.scrollIntoView({block:'nearest'})},()=>{fmsg.textContent='ファイルを読めませんでした。'})};
+  const row=el('div',{class:'grid2'});row.append(sv,lf);w.append(row,pick,fmsg)}
  w.append(el('div',{style:'font-weight:700'},'書き出す（いまのデータ）'));
  const out=el('textarea',{id:'xferOut',readonly:'',rows:'3',style:'width:100%;font:11px/1.4 monospace;box-sizing:border-box;border:2px solid var(--ink);border-radius:4px;padding:6px;resize:none'});out.value=code||'（まだセーブデータがありません。「はじめから」で遊ぶと作られます）';w.append(out);
  const cp=el('button',{class:'btn g sm'},'コピー');const msg=el('div',{class:'small'});cp.onclick=()=>{if(!code)return;const done=()=>{msg.textContent='コピーしました。移す先で貼り付けてください。'};try{navigator.clipboard.writeText(code).then(done,()=>{out.focus();out.select();msg.textContent='自動でコピーできませんでした。選択された文字を長押し（またはCtrl+C）でコピーしてください。'})}catch(e){out.focus();out.select();msg.textContent='選択された文字をコピーしてください。'}};w.append(cp,msg);
  w.append(el('div',{style:'font-weight:700;margin-top:6px'},'読み込む（貼り付けたデータで始める）'));
  const inp=el('textarea',{id:'xferIn',rows:'3',placeholder:'BI1: から始まる文字を貼り付け',style:'width:100%;font:11px/1.4 monospace;box-sizing:border-box;border:2px solid var(--ink);border-radius:4px;padding:6px;resize:none;-webkit-user-select:text;user-select:text'});w.append(inp);
- const err=el('div',{class:'err',role:'alert'});let armed=false;const ld=el('button',{class:'btn sm'},'読み込む');
+ const err=el('div',{class:'err',role:'alert'});let armed=false;const ld=el('button',{class:'btn sm',id:'xferLoad'},'読み込む');
  inp.addEventListener('input',()=>{err.textContent='';armed=false;ld.textContent='読み込む'});
  ld.onclick=()=>{const o=parseCode(inp.value);if(!o){err.textContent='読み込めませんでした。BI1: から最後まで、全部を貼り付けてください。';return}
   if(!armed){armed=true;ld.textContent=`なかま${o.mons.length}匹・コイン${o.coins}のデータで上書き（もう一度押す）`;return}
@@ -2980,7 +2992,7 @@ function updateHud(){
  else ck.textContent=`${SEASONS[seasonIdx()].name} ${S.day}日目 ${hh}:${String(mi).padStart(2,'0')} ${phaseName()}`;
  {const mh=$('#mehun');if(mh&&S.me){const v=Math.round(S.me.hun);mh.querySelector('i').style.width=v+'%';mh.querySelector('i').style.background=v>50?'#3f9a4e':v>20?'#f2c14e':'#de5f7c';mh.classList.toggle('buff',S.me.buff>0)}}
  const wq=$('#wq');if(S.kid&&S.quest){const q=S.quest,h=`${q.pic} `+[...q.w].map((c,k)=>`<span class="sl${q.got[k]?' g':''}">${c}</span>`).join('');if(wq.dataset.h!==h){wq.dataset.h=h;wq.innerHTML=h}wq.hidden=false}else wq.hidden=true;
- {const ld=$('#load'),bl=bagLoad(),cap=loadCap();ld.hidden=!(bl>=cap*.6||S.tools.cart);ld.textContent=`にもつ ${bl}/${cap}`;ld.classList.toggle('heavy',bl>cap)}
+ {const ld=$('#load'),bl=bagLoad(),cap=loadCap();ld.hidden=!(bl>=cap*.6||(S.tools&&S.tools.cart));ld.textContent=`にもつ ${bl}/${cap}`;ld.classList.toggle('heavy',bl>cap)}
  $('#qHome').hidden=scene!=='field';
  $('#mm').hidden=scene!=='field'}
 const mmBase=document.createElement('canvas');mmBase.width=mmBase.height=N;
