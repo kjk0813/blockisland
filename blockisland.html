@@ -509,8 +509,21 @@ function newState(){return{coins:120,inv:{berry:4,veg:1,wheat:1,seedVeg:1,seedWh
  level:1,pots:[{seed:null,g:0,wet:0},{seed:null,g:0,wet:0}],dirt:[],mons:[],nextId:1,caught:[0,0,0,0,0,0,0,0,0,0],giftT:0,dirtT:0,time:420,day:1,kid:true,voice:true,learn:'some',pos:{x:48.5,z:49.5}}}
 function load(){try{const r=localStorage.getItem(SAVE_KEY);return r?JSON.parse(r):null}catch(e){return null}}
 let importing=false;
-function save(){try{if(importing)return;if(S&&running){S.pos={x:fieldPos.x,z:fieldPos.z};S.savedAt=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(S))}}catch(e){}}
-function wipe(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+/* automatic backups, kept in this browser: the save as it was before each day's first save (last 3 days),
+   plus one copy taken just before the save is replaced (はじめから / 読み込む / もどす). */
+const BK_KEY='blockisland_bk',BK_FILE='blockisland_lastfile';
+const bkDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let bkDone='';
+function bkList(){try{const l=JSON.parse(localStorage.getItem(BK_KEY));return Array.isArray(l)?l:[]}catch(e){return[]}}
+function bkPut(raw,why){if(!raw)return;try{const o=JSON.parse(raw);if(!o||!Array.isArray(o.mons))return;
+ const l=bkList(),day=bkDay();l.unshift({t:Date.now(),day,why,mons:o.mons.length,coins:o.coins,raw});
+ const daily=l.filter(b=>b.why==='day').filter((b,i,a)=>a.findIndex(x=>x.day===b.day)===i).slice(0,3),other=l.filter(b=>b.why!=='day').slice(0,1);
+ localStorage.setItem(BK_KEY,JSON.stringify(other.concat(daily)))}catch(e){}}
+function bkDaily(){const day=bkDay();if(bkDone===day)return;bkDone=day;if(bkList().some(b=>b.why==='day'&&b.day===day))return;let raw=null;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){}bkPut(raw,'day')}
+function bkFileDays(){let t=0;try{t=+localStorage.getItem(BK_FILE)||0}catch(e){}return t?Math.floor((Date.now()-t)/864e5):-1}
+function bkFileSaved(){try{localStorage.setItem(BK_FILE,String(Date.now()))}catch(e){}}
+function save(){try{if(importing)return;if(S&&running){bkDaily();S.pos={x:fieldPos.x,z:fieldPos.z};S.savedAt=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(S))}}catch(e){}}
+function wipe(){try{bkPut(localStorage.getItem(SAVE_KEY),'new');localStorage.removeItem(SAVE_KEY)}catch(e){}}
 const lvl=()=>LEVELS[S.level-1];
 const homeMons=()=>S.mons.filter(m=>m.home);
 
@@ -1941,16 +1954,17 @@ function openTransfer(){openSheet('データのひっこし',p=>{const w=el('div
  let code=exportCode();
  {const fileName=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`blockisland-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`};
   const fmsg=el('div',{class:'small'});
-  const download=()=>{const a=el('a',{href:URL.createObjectURL(new Blob([code],{type:'text/plain'})),download:fileName()});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);fmsg.textContent=`「${a.download}」を保存しました。ダウンロードの場所を見てください。`};
+  const download=()=>{const a=el('a',{href:URL.createObjectURL(new Blob([code],{type:'text/plain'})),download:fileName()});document.body.append(a);a.click();bkFileSaved();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);fmsg.textContent=`「${a.download}」を保存しました。ダウンロードの場所を見てください。`};
   const sv=el('button',{class:'btn g sm'},'ファイルに保存');
   sv.onclick=()=>{if(!code)return;let f=null;try{f=new File([code],fileName(),{type:'text/plain'})}catch(e){}
-   if(f&&navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'ブロック島のセーブデータ'}).then(()=>{fmsg.textContent='保存しました。移す先で「ファイルから読み込む」を押してください。'},e=>{if(e&&e.name==='AbortError')return;try{download()}catch(e2){fmsg.textContent='保存できませんでした。下の「コピー」を使ってください。'}});return}
+   if(f&&navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'ブロック島のセーブデータ'}).then(()=>{bkFileSaved();fmsg.textContent='保存しました。移す先で「ファイルから読み込む」を押してください。'},e=>{if(e&&e.name==='AbortError')return;try{download()}catch(e2){fmsg.textContent='保存できませんでした。下の「コピー」を使ってください。'}});return}
    try{download()}catch(e){fmsg.textContent='保存できませんでした。下の「コピー」を使ってください。'}};
   w.append(el('div',{style:'font-weight:700'},'ファイルで ひっこし'));
   const pick=el('input',{type:'file',accept:'.txt,text/plain',style:'display:none'});
   const lf=el('button',{class:'btn w sm'},'ファイルから読み込む');lf.onclick=()=>{pick.value='';pick.click()};
   pick.onchange=()=>{const f=pick.files&&pick.files[0];if(!f)return;f.text().then(t=>{const inp=$('#xferIn'),ld=$('#xferLoad');if(!inp||!ld)return;inp.value=t.trim();inp.dispatchEvent(new Event('input'));ld.click();ld.scrollIntoView({block:'nearest'})},()=>{fmsg.textContent='ファイルを読めませんでした。'})};
-  const row=el('div',{class:'grid2'});row.append(sv,lf);w.append(row,pick,fmsg)}
+  const row=el('div',{class:'grid2'});row.append(sv,lf);w.append(row,pick,fmsg);
+  {const d=bkFileDays();fmsg.textContent=d<0?'まだ ファイルに保存したことが ありません。1週間に1回くらい 保存しておくと安心です。':d===0?'さいごに ファイルに保存したのは きょうです。':`さいごに ファイルに保存したのは ${d}日まえです。`}}
  w.append(el('div',{style:'font-weight:700'},'書き出す（いまのデータ）'));
  const out=el('textarea',{id:'xferOut',readonly:'',rows:'3',style:'width:100%;font:11px/1.4 monospace;box-sizing:border-box;border:2px solid var(--ink);border-radius:4px;padding:6px;resize:none'});out.value=code||'（まだセーブデータがありません。「はじめから」で遊ぶと作られます）';w.append(out);
  if(code&&canZip)packCode().then(c=>{if(c){code=c;out.value=c}});
@@ -1963,8 +1977,17 @@ function openTransfer(){openSheet('データのひっこし',p=>{const w=el('div
   if(o&&o.old){err.textContent='この端末のブラウザでは BI2: のデータを読めません。ブラウザ（OS）を新しくしてください。';return}
   if(!o){err.textContent='読み込めませんでした。BI2:（または BI1:）から最後まで、全部を貼り付けてください。';return}
   if(!armed){armed=true;ld.textContent=`なかま${o.mons.length}匹・コイン${o.coins}のデータで上書き（もう一度押す）`;return}
-  importing=true;try{localStorage.setItem(SAVE_KEY,JSON.stringify(o))}catch(e){importing=false;err.textContent='この環境では保存できませんでした。';return}location.reload()})};
- w.append(ld,err);p.append(w)})}
+  importing=true;try{bkPut(localStorage.getItem(SAVE_KEY),'import');localStorage.setItem(SAVE_KEY,JSON.stringify(o))}catch(e){importing=false;err.textContent='この環境では保存できませんでした。';return}location.reload()})};
+ w.append(ld,err);
+ {const l=bkList();w.append(el('div',{style:'font-weight:700;margin-top:6px'},'じどうバックアップ（この端末の中）'));
+  if(!l.length)w.append(el('div',{class:'small'},'まだ ありません。あそんだ日ごとに 自動で とっておきます（3日ぶん）。'));
+  else{w.append(el('div',{class:'small'},'あそんだ日の はじめの データを 3日ぶんと、「はじめから」「データを消す」「読み込む」「もどす」の 直前の データを とっておきます。ブラウザの データを消すと これも消えるので、ファイルにも保存してください。'));
+   const why={day:'その日の はじめ',new:'「はじめから」や データを消す まえ',import:'読み込む まえ',restore:'もどす まえ'};const z=n=>String(n).padStart(2,'0');
+   l.forEach(b=>{const d=new Date(b.t),r=el('div',{class:'segrow'});r.append(el('span',null,`${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}　${why[b.why]||''}<br>なかま${b.mons}匹・コイン${b.coins}`));
+    let arm=false;const bt=el('button',{class:'btn w sm'},'もどす');bt.onclick=()=>{if(!arm){arm=true;bt.textContent='もういちど おす';return}
+     importing=true;try{bkPut(localStorage.getItem(SAVE_KEY),'restore');localStorage.setItem(SAVE_KEY,b.raw)}catch(e){importing=false;err.textContent='この環境では保存できませんでした。';return}location.reload()};
+    r.append(bt);w.append(r)})}}
+ p.append(w)})}
 $('#importBtn').onclick=()=>openTransfer();
 
 /* ---------- sword: slice rocks for stone blocks ---------- */
@@ -3076,6 +3099,7 @@ buildFalls();if(lockState())showLock();
 $('#fishGo').onclick=pullFish;$('#fishNo').onclick=endFishing;
 $('#chopGo').onclick=()=>slash?slashStroke():chopStroke();$('#chopNo').onclick=()=>slash?cancelSlash():cancelChop();$('#chopTool').onclick=()=>{if(!chop||chop.n)return;chop.tool=chop.tool==='saw'?'axe':'saw';chop.need=chop.tool==='saw'?4:3;S.chopTool=chop.tool;setChopUI();say(chop.tool==='saw'?'のこぎり':'おの',true)};
 const saved=load();if(saved)$('#startCont').hidden=false;
+if(saved){const d=bkFileDays();if(d<0||d>=7){const b=el('button',{class:'btn w sm',id:'bkRemind',style:'align-self:flex-start'},d<0?'📁 ファイルに バックアップ しよう':`📁 ファイルに バックアップ しよう（さいごは ${d}にち まえ）`);b.onclick=()=>openTransfer();$('#importBtn').after(b)}}
 $('#startNew').onclick=()=>{wipe();start(newState());setTimeout(()=>{if(running&&!busy())openAvatar(true)},700)};
 $('#startCont').onclick=()=>start(saved,true);
 S=newState();if(saved&&saved.kid===false)S.kid=false;eduInit();buildExterior();if(S.kid){document.body.classList.add('kid');$('#kidIntro').hidden=false;$('#adultIntro').hidden=true;kidText($('#app'))}
