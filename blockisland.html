@@ -3100,7 +3100,7 @@ $('#fishGo').onclick=pullFish;$('#fishNo').onclick=endFishing;
 $('#chopGo').onclick=()=>slash?slashStroke():chopStroke();$('#chopNo').onclick=()=>slash?cancelSlash():cancelChop();$('#chopTool').onclick=()=>{if(!chop||chop.n)return;chop.tool=chop.tool==='saw'?'axe':'saw';chop.need=chop.tool==='saw'?4:3;S.chopTool=chop.tool;setChopUI();say(chop.tool==='saw'?'のこぎり':'おの',true)};
 const saved=load();if(saved)$('#startCont').hidden=false;
 if(saved){const d=bkFileDays();if(d<0||d>=7){const b=el('button',{class:'btn w sm',id:'bkRemind',style:'align-self:flex-start'},d<0?'📁 ファイルに バックアップ しよう':`📁 ファイルに バックアップ しよう（さいごは ${d}にち まえ）`);b.onclick=()=>openTransfer();$('#importBtn').after(b)}}
-$('#startNew').onclick=()=>{wipe();start(newState());setTimeout(()=>{if(running&&!busy())openAvatar(true)},700)};
+$('#startNew').onclick=()=>{const nb=$('#startNew');if(saved&&!nb.dataset.arm){nb.dataset.arm='1';nb.classList.replace('g','r');nb.textContent='ほんとうに はじめから？（もういちど おす）';say('いまの データが きえるよ。つづきは「つづきから」で あそべるよ',true);clearTimeout(nb._t);nb._t=setTimeout(()=>{delete nb.dataset.arm;nb.classList.replace('r','g');nb.textContent='はじめから'},6000);return}clearTimeout(nb._t);wipe();start(newState());setTimeout(()=>{if(running&&!busy())openAvatar(true)},700)};
 $('#startCont').onclick=()=>start(saved,true);
 S=newState();if(saved&&saved.kid===false)S.kid=false;eduInit();buildExterior();if(S.kid){document.body.classList.add('kid');$('#kidIntro').hidden=false;$('#adultIntro').hidden=true;kidText($('#app'))}
 $('#sheetB').addEventListener('click',e=>{if(e.target.closest('button,input'))return;const t=e.target.closest('.n,.s,.note,.sec');if(t&&S.kid)say(t.textContent,true)});
