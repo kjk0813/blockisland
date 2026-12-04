@@ -1964,6 +1964,14 @@ function openTransfer(){openSheet('データのひっこし',p=>{const w=el('div
   const lf=el('button',{class:'btn w sm'},'ファイルから読み込む');lf.onclick=()=>{pick.value='';pick.click()};
   pick.onchange=()=>{const f=pick.files&&pick.files[0];if(!f)return;f.text().then(t=>{const inp=$('#xferIn'),ld=$('#xferLoad');if(!inp||!ld)return;inp.value=t.trim();inp.dispatchEvent(new Event('input'));ld.click();ld.scrollIntoView({block:'nearest'})},()=>{fmsg.textContent='ファイルを読めませんでした。'})};
   const row=el('div',{class:'grid2'});row.append(sv,lf);w.append(row,pick,fmsg);
+  {const PAGES='https://kjk0813.github.io/blockisland/blockisland.html';
+   const base=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)?location.origin+location.pathname:PAGES;
+   const lmsg=el('div',{class:'small'},'リンクを べつの 端末で ひらくと、この データで はじめられます（ほかの 人には おくらないでね）。');
+   const lk=el('button',{class:'btn w sm'},'リンクを おくる');
+   lk.onclick=()=>{if(!code)return;const url=base+'#'+code;
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({url,title:'ブロック島のセーブデータ'}).then(()=>{lmsg.textContent='おくりました。うけとった 端末で リンクを ひらいてね。'},e=>{if(e&&e.name==='AbortError')return;lmsg.textContent='おくれませんでした。'});return}
+    try{navigator.clipboard.writeText(url).then(()=>{lmsg.textContent='リンクを コピーしました。メールや LINE に はりつけて おくってね。'},()=>{lmsg.textContent='コピーできませんでした。'})}catch(e){lmsg.textContent='コピーできませんでした。'}};
+   w.append(el('div',{style:'font-weight:700'},'リンクで ひっこし'),lk,lmsg)}
   {const d=bkFileDays();fmsg.textContent=d<0?'まだ ファイルに保存したことが ありません。1週間に1回くらい 保存しておくと安心です。':d===0?'さいごに ファイルに保存したのは きょうです。':`さいごに ファイルに保存したのは ${d}日まえです。`}}
  w.append(el('div',{style:'font-weight:700'},'書き出す（いまのデータ）'));
  const out=el('textarea',{id:'xferOut',readonly:'',rows:'3',style:'width:100%;font:11px/1.4 monospace;box-sizing:border-box;border:2px solid var(--ink);border-radius:4px;padding:6px;resize:none'});out.value=code||'（まだセーブデータがありません。「はじめから」で遊ぶと作られます）';w.append(out);
@@ -3100,6 +3108,12 @@ $('#fishGo').onclick=pullFish;$('#fishNo').onclick=endFishing;
 $('#chopGo').onclick=()=>slash?slashStroke():chopStroke();$('#chopNo').onclick=()=>slash?cancelSlash():cancelChop();$('#chopTool').onclick=()=>{if(!chop||chop.n)return;chop.tool=chop.tool==='saw'?'axe':'saw';chop.need=chop.tool==='saw'?4:3;S.chopTool=chop.tool;setChopUI();say(chop.tool==='saw'?'のこぎり':'おの',true)};
 const saved=load();if(saved)$('#startCont').hidden=false;
 if(saved){const d=bkFileDays();if(d<0||d>=7){const b=el('button',{class:'btn w sm',id:'bkRemind',style:'align-self:flex-start'},d<0?'📁 ファイルに バックアップ しよう':`📁 ファイルに バックアップ しよう（さいごは ${d}にち まえ）`);b.onclick=()=>openTransfer();$('#importBtn').after(b)}}
+/* a link like blockisland.html#BI2:... carries a save: open the transfer sheet with it filled in and ask before loading */
+{let h='';try{h=decodeURIComponent((location.hash||'').slice(1))}catch(e){}
+ if(/^BI[12]:/.test(h)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  setTimeout(()=>{openTransfer();const inp=$('#xferIn'),ld=$('#xferLoad');if(!inp||!ld)return;inp.value=h;inp.dispatchEvent(new Event('input'));ld.click();
+   const note=el('div',{class:'small',style:'font-weight:700;color:var(--rose)'},'リンクの データを みつけたよ。きいろい ボタンを もういちど おすと よみこむよ。');inp.before(note);say(note.textContent);
+   setTimeout(()=>ld.scrollIntoView({block:'center'}),300)},700)}}
 $('#startNew').onclick=()=>{const nb=$('#startNew');if(saved&&!nb.dataset.arm){nb.dataset.arm='1';nb.classList.replace('g','r');nb.textContent='ほんとうに はじめから？（もういちど おす）';say('いまの データが きえるよ。つづきは「つづきから」で あそべるよ',true);clearTimeout(nb._t);nb._t=setTimeout(()=>{delete nb.dataset.arm;nb.classList.replace('r','g');nb.textContent='はじめから'},6000);return}clearTimeout(nb._t);wipe();start(newState());setTimeout(()=>{if(running&&!busy())openAvatar(true)},700)};
 $('#startCont').onclick=()=>start(saved,true);
 S=newState();if(saved&&saved.kid===false)S.kid=false;eduInit();buildExterior();if(S.kid){document.body.classList.add('kid');$('#kidIntro').hidden=false;$('#adultIntro').hidden=true;kidText($('#app'))}
