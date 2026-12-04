@@ -389,16 +389,31 @@ body.ontitle #hud,body.ontitle #quick,body.ontitle #joy,body.ontitle #hint,body.
 #sheetX{font-size:15px!important;padding:5px 14px!important}
 @media (max-width:560px){#hud .row{flex-wrap:nowrap;max-width:none}#berries{display:none}#berries+*{display:none}.chip:has(#berries){display:none}#quick{top:calc(env(safe-area-inset-top,0px) + 52px)}#clk{width:30px!important;height:30px!important}#menuBtn{font-size:13px;padding:5px 8px}#hud .row{gap:5px}.qa .ti,.tab .ti{font-size:18px}}
 @media (min-width:700px){#sheet{width:min(calc(100vw - 40px),640px)}#sheet h2{font-size:21px}#sheet .ln{font-size:15px}#sheet .ln.muted{font-size:13.5px}#sheet .card .n{font-size:15.5px}#sheet .card .s{font-size:13px}#sheet .card{padding:8px 10px}#sheet .tab{font-size:15px}#sheet .btn{font-size:16px}.qa{font-size:14px}.qa .ti{font-size:24px}}
+
+/* 左上を 1まいの パネルに */
+#stat{pointer-events:auto;display:flex;flex-direction:column;gap:3px;padding:6px 10px 7px;font-family:var(--f-disp);font-size:14px;min-width:0;max-width:min(48vw,250px)}
+#stat #clock{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#stat #place{font-size:12px;color:var(--muted);max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stat #mehun{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;border-radius:4px;padding:1px 3px;margin:0 -3px}
+#stat #mehun .mbar{flex:1;width:auto;min-width:50px}
+#stat #load{font-size:12px;cursor:pointer}
+#stat #load.heavy{background:none;color:#a3324e}
+@media (pointer:coarse){#act .k{display:none}}
+@media (max-width:560px){#stat{font-size:12px;padding:5px 8px 6px;gap:2px}#stat #place,#stat #mehun,#stat #load{font-size:11px}#stat #clock{gap:5px}#hud .row .chip{padding:4px 6px}#hud .row #menuBtn{font-size:12px;padding:5px 7px}#hud{padding-inline:8px}}
+@media (max-width:400px){#hud .row #menuBtn .mt{display:none}#hud .row #menuBtn{font-size:18px;padding:2px 10px}#stat{max-width:44vw}}
+#menuBtn .mi{margin-right:3px}
 </style>
 
 <div id="app">
   <canvas id="c" aria-label="ゲーム画面"></canvas>
   <div id="hud">
     <div class="col">
-      <div class="chip px" id="place">そと</div>
-      <div class="chip px" id="clock">1日目 7:00</div>
-      <div class="chip px" id="mehun" aria-label="じぶんの おなか"><span>ごはん</span><b class="mbar"><i></i></b></div>
-      <div class="chip px" id="load" role="button" aria-label="にもつ" hidden></div>
+      <div class="px" id="stat">
+        <div id="clock">1日目 7:00</div>
+        <div id="place">そと</div>
+        <div id="mehun" aria-label="じぶんの おなか"><span>ごはん</span><b class="mbar"><i></i></b></div>
+        <div id="load" role="button" aria-label="にもつ" hidden></div>
+      </div>
       <div class="chip px" id="wq" hidden></div>
       <canvas id="mm" class="px" width="160" height="160"></canvas>
     </div>
@@ -406,7 +421,7 @@ body.ontitle #hud,body.ontitle #quick,body.ontitle #joy,body.ontitle #hint,body.
       <div class="chip px"><span class="dot" style="background:var(--sun)"></span><span id="coins">0</span></div>
       <div class="chip px"><span class="dot" style="background:var(--rose)"></span><span class="lbl">きのみ </span><span id="berries">0</span></div>
       <div class="chip px" id="famchip" role="button" aria-label="おうちの なかま">🏠 0/3</div>
-      <button class="chip px" id="menuBtn" aria-label="メニュー">☰ メニュー</button>
+      <button class="chip px" id="menuBtn" aria-label="メニュー"><span class="mi">☰</span><span class="mt">メニュー</span></button>
     </div>
   </div>
   <div id="quick"><button class="chip px" id="qHome" aria-label="おうちに もどる">🏠 おうち</button><button class="chip px" id="qTurn" aria-label="うらがわから みる">🔄 うらがわ</button></div>
@@ -3090,7 +3105,7 @@ function updateHud(){
  else ck.textContent=`${SEASONS[seasonIdx()].name} ${S.day}日目 ${hh}:${String(mi).padStart(2,'0')} ${phaseName()}`;
  {const mh=$('#mehun');if(mh&&S.me){const v=Math.round(S.me.hun);mh.querySelector('i').style.width=v+'%';mh.querySelector('i').style.background=v>50?'#3f9a4e':v>20?'#f2c14e':'#de5f7c';mh.classList.toggle('buff',S.me.buff>0)}}
  const wq=$('#wq');if(S.kid&&S.quest){const q=S.quest,h=`${q.pic} `+[...q.w].map((c,k)=>`<span class="sl${q.got[k]?' g':''}">${c}</span>`).join('');if(wq.dataset.h!==h){wq.dataset.h=h;wq.innerHTML=h}wq.hidden=false}else wq.hidden=true;
- {const ld=$('#load'),bl=bagLoad(),cap=loadCap();ld.hidden=!(bl>=cap*.6||(S.tools&&S.tools.cart));ld.textContent=`🎒 ${bl}/${cap}`;ld.classList.toggle('heavy',bl>cap)}
+ {const ld=$('#load'),bl=bagLoad(),cap=loadCap();ld.hidden=!(bl>=cap*.8);ld.textContent=bl>cap?`🎒 いっぱい ${bl}/${cap}`:`🎒 ${bl}/${cap}`;ld.classList.toggle('heavy',bl>cap)}
  $('#qHome').hidden=scene!=='field';
  $('#mm').hidden=scene!=='field'}
 const mmBase=document.createElement('canvas');mmBase.width=mmBase.height=N;
