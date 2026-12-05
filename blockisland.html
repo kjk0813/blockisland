@@ -209,7 +209,7 @@ input:focus-visible{outline:3px solid var(--sea);outline-offset:1px}
 #quiz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 32px),480px);max-height:calc(100% - 32px);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
 #quiz.low{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
 .qhead{display:flex;gap:10px;align-items:flex-start}
-#qT{font-family:var(--f-disp);font-size:21px;line-height:1.5;flex:1;min-width:0;text-wrap:balance}
+#qT{font-family:var(--f-disp);font-size:21px;line-height:1.5;flex:1;min-width:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 .qsp{flex:none;width:44px;height:44px;font-size:20px;background:var(--sea);color:#fff;border:3px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink)}
 #qStage{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;min-height:80px;background:var(--paper-2);border:3px dashed var(--muted);border-radius:6px;padding:14px 10px}
 #qStage:empty{display:none}
@@ -228,12 +228,12 @@ input:focus-visible{outline:3px solid var(--sea);outline-offset:1px}
 .it .tag2{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:var(--ink)}
 .grp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:42%}
 .plus{font:400 34px var(--f-disp)}
-.qtip{flex-basis:100%;text-align:center;font-size:13px;color:var(--muted)}
+.qtip{flex-basis:100%;text-align:center;font-size:13px;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
 #qCh{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:10px}
 .qc{font-family:var(--f-disp);font-size:30px;min-height:64px;background:#fff;border:3px solid var(--ink);border-radius:8px;box-shadow:3px 3px 0 var(--ink)}
 .qc:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .qc.ok{background:var(--leaf);color:#fff}
-#qCh.words1{grid-template-columns:1fr}#qCh.words1 .qc{font-size:28px;letter-spacing:.1em}
+#qCh.words1{grid-template-columns:1fr}#qCh.words1 .qc{font-size:28px;letter-spacing:.1em;white-space:nowrap;word-break:keep-all}
 .pt{image-rendering:auto;max-width:100%;background:#fff;border:3px solid var(--ink);border-radius:8px}
 .kname{position:sticky;top:-12px;z-index:2}.qc.ng{background:var(--paper-2);color:#b9bdc4;box-shadow:none}
 .qc.hint{animation:pulse .8s infinite alternate;outline:4px solid var(--sun)}
@@ -269,6 +269,13 @@ body.kid .item .n{font-size:17px}body.kid .item .s{font-size:14px}body.kid #toas
 .words button{font:400 16px var(--f-disp);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:6px 10px}
 .parent{display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.6}
 .parent table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.lnote{display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;min-width:0}.lnote h4{margin:6px 0 0;font-size:14px}
+.lnote .gate{display:flex;flex-direction:column;gap:8px;align-items:center;padding:10px 0}.lnote .gate input{font-size:22px;padding:6px;text-align:center;border:3px solid var(--ink);border-radius:6px;width:8em}
+.lnote .gq{font-size:24px;font-weight:700}.lnote .err{color:#c0392b;min-height:1.2em}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0;margin-top:2px}.lrow>b{font-weight:700}.lrow>span{font-variant-numeric:tabular-nums;font-size:12px;color:#445}
+.lbar{height:14px;background:#e6ebe2;border-radius:7px;overflow:hidden;min-width:0}.lbar>i{display:block;height:100%;border-radius:7px;background:#3f9a4e}.lbar>i.mid{background:#f2c14e}.lbar>i.low{background:#de5f7c}.lbar>i.none{background:transparent}
+.lnote .lbar{margin-top:-4px}.lnote .tagl{display:flex;flex-wrap:wrap;gap:4px}.lnote .tagl span{background:#eef2ea;border-radius:10px;padding:1px 8px;font-size:12px}
+.ltab{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.ltab td,.ltab th{border-bottom:1px solid #d5dbd0;padding:2px 4px;text-align:left;font-weight:400}
 .parent td,.parent th{border-bottom:1px solid #d5dbd0;padding:2px 6px;text-align:left;font-weight:400}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{font-family:var(--f-body);font-size:13px;padding:6px 9px;background:#fff;border:2px solid var(--ink);border-radius:4px}
@@ -1269,7 +1276,7 @@ $('#capGo').onclick=()=>{
 let sheetRender=null;
 const SHSTK=[];let shNoPush=false;
 function sheetBack(){const o=SHSTK.pop();if(!o){closeSheet();return}shNoPush=true;openSheet(o.title,o.fn);shNoPush=false}
-function openSheet(title,fn){const was=!$('#sheet').hidden&&sheetRender;if(!was)SHSTK.length=0;else if(!shNoPush&&sheetRender!==fn&&$('#sheetT').dataset.t!==title)SHSTK.push({title:$('#sheetT').dataset.t,fn:sheetRender});if(SHSTK.length>6)SHSTK.shift();$('#sheetBk').hidden=!SHSTK.length;$('#sheetT').dataset.t=title;$('#sheetT').textContent=title;sheetRender=fn;$('#sheet').hidden=false;renderSheet();$('#sheetX').focus()}
+function openSheet(title,fn,raw){const was=!$('#sheet').hidden&&sheetRender;if(!was)SHSTK.length=0;else if(!shNoPush&&sheetRender!==fn&&$('#sheetT').dataset.t!==title)SHSTK.push({title:$('#sheetT').dataset.t,fn:sheetRender});if(SHSTK.length>6)SHSTK.shift();$('#sheetBk').hidden=!SHSTK.length;$('#sheetT').dataset.t=title;$('#sheetT').toggleAttribute('data-raw',!!raw);$('#sheetT').textContent=title;sheetRender=fn;$('#sheet').hidden=false;renderSheet();$('#sheetX').focus()}
 function renderSheet(){if(!sheetRender)return;const b=$('#sheetB'),st=b.scrollTop;b.innerHTML='';sheetRender(b);b.scrollTop=st;updateHud()}
 function closeSheet(){$('#sheet').hidden=true;sheetRender=null;SHSTK.length=0;$('#sheetBk').hidden=true}
 $('#sheetX').onclick=closeSheet;
@@ -1318,7 +1325,7 @@ $('#menuBtn').onclick=()=>{if(!$('#cap').hidden)return;openMenu()};
 const KANA=[['読み上げ','よみあげ'],['言葉','ことば'],['時計','とけい'],['大好物','だいこうぶつ'],['生き物','いきもの'],['買い物','かいもの'],['家具運','かぐはこ'],['世話画面','せわがめん'],['以上置','いじょうお'],['植木鉢','うえきばち'],['引っ越','ひっこ'],['大よろこ','おおよろこ'],['間だけ','あいだだけ'],['大きな','おおきな'],['日なた','ひなた'],
  ['一緒','いっしょ'],['一度','いちど'],['上限','じょうげん'],['世話','せわ'],['仲間','なかま'],['住人','じゅうにん'],['個性','こせい'],['冒険','ぼうけん'],['右側','みぎがわ'],['左側','ひだりがわ'],['名前','なまえ'],['回転','かいてん'],['図鑑','ずかん'],['場所','ばしょ'],['増築','ぞうちく'],['夕方','ゆうがた'],['夜道','よみち'],['大工','だいく'],['安心','あんしん'],['屋敷','やしき'],['岩山','いわやま'],['得意','とくい'],['復活','ふっかつ'],['必要','ひつよう'],['性格','せいかく'],['所持','しょじ'],['手伝','てつだ'],['手前','てまえ'],['操作','そうさ'],['文字','もじ'],['料理','りょうり'],['時間','じかん'],['最後','さいご'],['本当','ほんとう'],['本指','ほんゆび'],['材料','ざいりょう'],['水辺','みずべ'],['満足','まんぞく'],['特技','とくぎ'],['現実','げんじつ'],['画面','がめん'],['留守','るす'],['相手','あいて'],['矢印','やじるし'],['移動','いどう'],['種類','しゅるい'],['結晶','けっしょう'],['背中','せなか'],['自動','じどう'],['花畑','はなばたけ'],['苦手','にがて'],['草原','そうげん'],['行動','こうどう'],['食材','しょくざい'],['力持','ちからも'],
  ['上が','あが'],['下が','さが'],['入れ','いれ'],['出し','だし'],['出て','でて'],['回せ','まわせ'],['回り','まわり'],['回る','まわる'],['好み','このみ'],['大好','だいす'],['多く','おおく'],['増え','ふえ'],['空き','あき'],['生き','いき'],
- ['上','うえ'],['下','した'],['中','ちゅう'],['体','からだ'],['作','つく'],['元','もと'],['光','ひか'],['入','はい'],['出','で'],['分','ふん'],['前','まえ'],['動','うご'],['匹','ひき'],['向','む'],['喜','よろこ'],['回','まわ'],['土','つち'],['増','ふ'],['売','う'],['変','か'],['外','そと'],['夜','よる'],['大','おお'],['奥','おく'],['好','す'],['子','こ'],['実','み'],['家','いえ'],['寒','さむ'],['小','ちい'],['少','すこ'],['屋','や'],['岩','いわ'],['島','しま'],['帰','かえ'],['広','ひろ'],['床','ゆか'],['店','みせ'],['度','ど'],['引','ひ'],['当','あ'],['待','ま'],['戻','もど'],['所','じょ'],['手','て'],['押','お'],['拾','ひろ'],['掘','ほ'],['探','さが'],['数','かず'],['新','あたら'],['日','ひ'],['目','め'],['明','あか'],['昼','ひる'],['暮','く'],['朝','あさ'],['木','き'],['森','もり'],['歩','ある'],['水','みず'],['泳','およ'],['湿','しめ'],['火','ひ'],['照','て'],['物','もの'],['生','い'],['眠','ねむ'],['石','いし'],['空','そら'],['緑','みどり'],['耳','みみ'],['育','そだ'],['花','はな'],['葉','は'],['行','い'],['見','み'],['調','しら'],['貝','かい'],['買','か'],['起','お'],['越','こ'],['足','た'],['跳','は'],['近','ちか'],['透','す'],['連','つ'],['違','ちが'],['針','はり'],['長','なが'],['開','ひら'],['間','あいだ'],['隠','かく'],['集','あつ'],['頭','あたま'],['食','た'],['高','たか'],['住','す'],['読','よ'],['落','お'],['消','け']];
+ ['上','うえ'],['下','した'],['中','ちゅう'],['体','からだ'],['作','つく'],['元','もと'],['光','ひか'],['入','はい'],['出','で'],['分','ふん'],['前','まえ'],['動','うご'],['匹','ひき'],['向','む'],['喜','よろこ'],['回','まわ'],['土','つち'],['増','ふ'],['売','う'],['変','か'],['外','そと'],['夜','よる'],['大','おお'],['奥','おく'],['好','す'],['子','こ'],['実','み'],['家','いえ'],['寒','さむ'],['小','ちい'],['少','すこ'],['屋','や'],['岩','いわ'],['島','しま'],['帰','かえ'],['広','ひろ'],['床','ゆか'],['店','みせ'],['度','ど'],['引','ひ'],['当','あ'],['待','ま'],['戻','もど'],['所','じょ'],['手','て'],['押','お'],['拾','ひろ'],['掘','ほ'],['探','さが'],['数','かず'],['新','あたら'],['日','ひ'],['目','め'],['明','あか'],['昼','ひる'],['暮','く'],['朝','あさ'],['木','き'],['森','もり'],['歩','ある'],['水','みず'],['泳','およ'],['湿','しめ'],['火','ひ'],['照','て'],['物','もの'],['生','い'],['眠','ねむ'],['石','いし'],['空','そら'],['緑','みどり'],['耳','みみ'],['育','そだ'],['花','はな'],['葉','は'],['行','い'],['見','み'],['調','しら'],['貝','かい'],['買','か'],['起','お'],['越','こ'],['足','た'],['跳','は'],['近','ちか'],['透','す'],['連','つ'],['違','ちが'],['針','はり'],['長','なが'],['開','ひら'],['間','あいだ'],['隠','かく'],['集','あつ'],['頭','あたま'],['食','た'],['高','たか'],['住','す'],['読','よ'],['込','こ'],['落','お'],['消','け']];
 const KANJI_RE=/[一-鿿々ァ-ヶ]/;
 function kana(t){if(!t||!KANJI_RE.test(t))return t;t=t.replace(/(\d)日/g,'$1にち');for(const[k,v]of KANA)if(t.indexOf(k)>=0)t=t.split(k).join(v);return t.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
 function kidText(root){if(!S||!S.kid||!root)return;if(root.nodeType===3){root=root.parentNode;if(!root)return}
@@ -1342,7 +1349,7 @@ function eduInit(){if(S.kid==null)S.kid=true;if(S.voice==null)S.voice=true;if(!S
  S.edu=Object.assign({count:[0,0],add:[0,0],read:[0,0],words:[],stamps:0},S.edu||{})}
 const LEARN_P={many:1,some:.55,off:0};
 function shouldLearn(kind){if(!S.kid)return false;const p=LEARN_P[S.learn]||0;return p>0&&Math.random()<p*(kind==='read'||kind==='cook'?1.3:1)}
-const lvOf=kind=>{const ok=S.edu[kind][0];return ok>=20?3:ok>=8?2:1};
+const lvOf=kind=>{const ok=(S.edu[kind]||[0])[0];return ok>=20?3:ok>=8?2:1};
 const lvMax=kind=>[0,5,8,10][lvOf(kind)];
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1359,10 +1366,10 @@ function counter(blocks){let n=0;blocks.forEach(d=>{d.onclick=()=>{if(d.dataset.
  return{aloud(){n=0;blocks.forEach(d=>{delete d.dataset.c;d.classList.remove('lit');const b=d.querySelector('.num');if(b)b.remove()});blocks.forEach((d,i)=>setTimeout(()=>{if(d.dataset.c)return;n=i+1;d.dataset.c=n;d.append(el('b',{class:'num'},String(n)));d.classList.add('lit');say(String(n),true)},900+i*750))}}}
 function stamp(){S.edu.stamps++;if(S.edu.stamps%10===0){S.coins+=50;setTimeout(()=>toast('スタンプが10こ たまった！ ごほうびに 50コイン'),1900)}}
 function cheer(msg){const m=$('#qMsg');m.textContent=msg;m.className='yay';say(msg,false);stamp();updateHud()}
-function runQuiz(kind,title,spoken,build,correct,opts,hint,okMsg,low){return new Promise(res=>{const rec=S.edu[kind];rec[1]++;qOpen(title,spoken,low);const ctx=build($('#qStage'))||{};let miss=0;const box=$('#qCh');box.classList.toggle('words1',kind==='read');
- opts.forEach(o=>{const b=el('button',{class:'qc'},String(o));b.onclick=()=>{if(b.disabled)return;
+function runQuiz(kind,title,spoken,build,correct,opts,hint,okMsg,low){return new Promise(res=>{const rec=S.edu[kind];rec[1]++;qOpen(title,spoken,low);const ctx=build($('#qStage'))||{};let miss=0;const box=$('#qCh');box.classList.toggle('words1',['read','color','shape','clock'].includes(kind));
+ opts.forEach(o=>{const b=el('button',{class:'qc','data-v':String(o)},String(o));b.onclick=()=>{if(b.disabled)return;
   if(String(o)===String(correct)){b.classList.add('ok');[...box.children].forEach(x=>x.disabled=true);if(!miss)rec[0]++;cheer(okMsg(miss));setTimeout(()=>{qClose();res(true)},2000)}
-  else{miss++;b.classList.add('ng');b.disabled=true;$('#qMsg').textContent='おしい！ もういちど';$('#qMsg').className='';say('おしい！ もういちど',false);if(hint)setTimeout(()=>hint(ctx,miss),700);if(miss>=2){const c=[...box.children].find(x=>x.textContent===String(correct));if(c)c.classList.add('hint')}}};box.append(b)});
+  else{miss++;b.classList.add('ng');b.disabled=true;$('#qMsg').textContent='おしい！ もういちど';$('#qMsg').className='';say('おしい！ もういちど',false);if(hint)setTimeout(()=>hint(ctx,miss),700);if(miss>=2){const c=[...box.children].find(x=>x.dataset.v===String(correct));if(c)c.classList.add('hint')}}};box.append(b)});
  $('#qSkip').onclick=()=>{qClose();res(false)};kidText($('#quiz'))})}
 
 function quizCount(n,kind){return runQuiz('count',`${ITEMN[kind]}は いくつ あるかな？`,`${ITEMN[kind]}は いくつ あるかな？ さわって かぞえてみよう`,st=>{const bl=[];for(let i=0;i<n;i++){const d=itemBlock(kind);st.append(d);bl.push(d)}st.append(el('div',{class:'qtip'},'さわると かぞえられるよ'));return counter(bl)},
@@ -1704,6 +1711,7 @@ function openMenu(){openSheet('メニュー',p=>{const L=lvl();
  T.push(['parent',S.kid?'<i class="ti">👪</i>おうちの方':'<i class="ti">⚙️</i>せってい',b=>{const par=el('div',{class:'parent','data-raw':''});const E=S.edu,lvn=k=>['','かんたん','ふつう','むずかしい'][lvOf(k)];
   par.append(el('div',null,`<table><tr><th>分野</th><th>1回目で正解</th><th>挑戦</th><th>難しさ</th></tr><tr><td>数を数える</td><td>${E.count[0]}</td><td>${E.count[1]}</td><td>${lvn('count')}</td></tr><tr><td>たし算</td><td>${E.add[0]}</td><td>${E.add[1]}</td><td>${lvn('add')}</td></tr><tr><td>ひき算</td><td>${E.sub?E.sub[0]:0}</td><td>${E.sub?E.sub[1]:0}</td><td>${E.sub?lvn('sub'):'かんたん'}</td></tr><tr><td>ひらがなを読む</td><td>${E.read[0]}</td><td>${E.read[1]}</td><td>${lvn('read')}</td></tr><tr><td>言葉集め</td><td colspan="3">${E.words.length}語 ${E.words.slice(-6).join('・')}</td></tr></table>`));
   par.append(el('div',{class:'small'},'収穫・買い物・バトルなどで出題。正解が増えると少しずつ難しくなります。'));
+  {const nb=el('button',{class:'btn g',id:'lnoteBtn'},'📒 まなびノート（学習の記録）');nb.onclick=()=>openLearnNote();par.append(nb)}
   const seg=(label,opts,cur,on)=>{const w=el('div',{class:'segrow'});w.append(el('span',null,label));const g=el('div',{class:'seg'});opts.forEach(([v,t])=>{const bt=el('button',{class:v===cur?'on':''},t);bt.onclick=()=>on(v);g.append(bt)});w.append(g);par.append(w)};
   seg('こどもモード',[[true,'オン'],[false,'オフ']],!!S.kid,v=>{if(v===!!S.kid)return;S.kid=v;save();location.reload()});
   seg('読み上げ',[[true,'オン'],[false,'オフ']],!!S.voice,v=>{S.voice=v;if(v)say('よみあげを オンに したよ',true);renderSheet()});
@@ -1898,11 +1906,40 @@ function quizCompare(kind){const mx=Math.max(4,lvMax('count'));let a=ri(1,mx),b=
  return runQuiz('count',t,`${ITEMN[kind]}が おおいのは どっちかな？`,st=>{const bl=[],g1=el('div',{class:'grp box'}),g2=el('div',{class:'grp box'});for(let i=0;i<a;i++){const d=itemBlock(kind);g1.append(d);bl.push(d)}for(let i=0;i<b;i++){const d=itemBlock(kind);g2.append(d);bl.push(d)}
   const w1=el('div',{class:'side'}),w2=el('div',{class:'side'});w1.append(el('div',{class:'lab'},'ひだり'),g1);w2.append(el('div',{class:'lab'},'みぎ'),g2);st.append(w1,w2);return counter(bl)},
   a>b?'ひだり':'みぎ',['ひだり','みぎ'],c=>c.aloud(),miss=>`${miss?'そう！':'せいかい！'} ${Math.max(a,b)}こ の ほうが おおいね`)}
-function learnQuiz(sp,rar){const opts=['count','add','compare'];if(sp!=null)opts.push('read','read');const k=opts[ri(0,opts.length-1)],it=['berry','veg','wheat'][ri(0,2)],mx=Math.min(10,lvMax('count')+((rar||1)-1)*2);
+/* pick a quiz kind: weaker kinds (lower accuracy) come a little more often, never more than ~3x the others */
+const LEARN_REC={count:'count',add:'add',compare:'count',sub:'sub',clock:'clock',color:'color',shape:'shape',read:'read'};
+function learnWeight(k){const r=S.edu[LEARN_REC[k]]||[0,0],ok=r[0],n=r[1],acc=n?(Math.min(ok,n)+1)/(n+2):.5;return .8+1.6*(1-acc)}
+function pickLearnKind(sp){const opts=['count','add','compare','sub','clock','color','shape'];if(sp!=null)opts.push('read');
+ const w=opts.map(k=>learnWeight(k)*(k==='read'?1.5:1)),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum;for(let i=0;i<opts.length;i++){r-=w[i];if(r<0)return opts[i]}return opts[opts.length-1]}
+function learnQuiz(sp,rar){const k=pickLearnKind(sp),it=['berry','veg','wheat'][ri(0,2)],mx=Math.min(10,lvMax('count')+((rar||1)-1)*2);
  if(k==='count')return quizCount(ri(2,mx),it);
  if(k==='add'){const a=ri(1,Math.max(1,Math.floor(mx/2))),b=ri(1,Math.max(1,mx-a));return quizAdd(a,b,it)}
  if(k==='compare')return quizCompare(it);
+ if(k==='sub'){const a=ri(3,Math.max(4,Math.min(10,Math.max(mx,lvMax('sub'))))),b=ri(1,a-1);return quizSub(a,b,it,`${ITEMN[it]}が ${a}こ。なかまが ${b}こ たべたら のこりは いくつ？`)}
+ if(k==='clock')return qClock();
+ if(k==='color')return qColor();
+ if(k==='shape')return qShape();
  return quizRead(sp)}
+/* parent-only learning record (multiplication gate like homework) */
+const LN_KINDS=[['count','数を数える・くらべる'],['add','たし算'],['sub','ひき算'],['read','ひらがなを読む'],['clock','時計'],['color','色'],['shape','形'],['sort','仕分け']];
+let lnGate=null;
+function openLearnNote(){const a=ri(12,19),b=ri(6,9);lnGate={q:`${a} × ${b} = ?`,ans:a*b,ok:false};openSheet('まなびノート',renderLearnNote,true)}
+function renderLearnNote(p){const w=el('div',{class:'lnote','data-raw':''});p.append(w);
+ if(!lnGate||!lnGate.ok){if(!lnGate)lnGate={q:'',ans:-1,ok:false};const g=el('div',{class:'gate'});g.append(el('div',{class:'small'},'保護者の方へ：答えを入力すると学習の記録が見られます'),el('div',{class:'gq'},lnGate.q));
+  const inp=el('input',{id:'lnIn',inputmode:'numeric',autocomplete:'off','aria-label':'答え'}),er=el('div',{class:'err'}),bt=el('button',{class:'btn g',id:'lnOk'},'ひらく');
+  const go=()=>{if(+inp.value===lnGate.ans){lnGate.ok=true;renderSheet()}else er.textContent='答えが違います'};bt.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};g.append(inp,bt,er);w.append(g);setTimeout(()=>inp.focus(),50);return}
+ const E=S.edu,lvn=['','かんたん','ふつう','むずかしい'];
+ w.append(el('h4',null,'分野ごとの成績（1回目で正解 / 出題）'));
+ LN_KINDS.forEach(([k,name])=>{const r=Array.isArray(E[k])?E[k]:[0,0],ok=Math.min(r[0],r[1]),n=r[1],pc=n?Math.round(ok/n*100):0;
+  const row=el('div',{class:'lrow'});row.append(el('b',null,name),el('span',null,(n?`${ok}/${n}問・${pc}%`:'まだ出題なし')+`・レベル ${lvn[lvOf(k)]}`));w.append(row);
+  w.append(el('div',{class:'lbar'},`<i class="${!n?'none':pc>=80?'':pc>=50?'mid':'low'}" style="width:${n?Math.max(3,pc):0}%"></i>`))});
+ w.append(el('div',{class:'small'},'緑：80%以上　黄：50〜79%　赤：50%未満。正解率が低い分野は、なかまのクイズで少し多めに出ます。'));
+ w.append(el('h4',null,`おぼえた言葉（${E.words.length}語）・スタンプ ${E.stamps}こ`));
+ if(E.words.length){const t=el('div',{class:'tagl'});E.words.slice(-40).forEach(x=>t.append(el('span',null,x)));w.append(t)}else w.append(el('div',{class:'small'},'まだありません'));
+ w.append(el('h4',null,'おでかけ'));
+ {let h='<table class="ltab"><tr><th>場所</th><th>訪問</th><th>スタンプ</th><th>賞状</th></tr>';for(const k in AREA_INFO){const a=(S.areas||{})[k]||{};h+=`<tr><td>${AREA_INFO[k].pic} ${AREA_INFO[k].name}</td><td>${a.visits||0}</td><td>${a.stamps||0}</td><td>${a.certs||0}</td></tr>`}w.append(el('div',null,h+'</table>'))}
+ w.append(el('h4',null,'しゅくだい'));
+ {const hw=S.hw||{},lg=hw.log||{},dv=k=>{const q=String(k).split('-').map(Number);return(q[0]||0)*400+(q[1]||0)*32+(q[2]||0)},days=Object.keys(lg).sort((x,y)=>dv(x)-dv(y)).slice(-7);w.append(el('div',null,`がんばりメダル ${hw.medals||0}こ・取り組み ${hw.total||0}回`+(days.length?`<br>最近：${days.map(d=>`${String(d).split('-').slice(1).join('/')} ${lg[d]}回`).join('、')}`:'')))}}
 function catchByQuiz(w){const s=SPECIES[w.sp];w.hold=true;stopAuto();toast(`${s.name}と なかよく なるには クイズに こたえよう！`);
  setTimeout(()=>learnQuiz(w.sp,s.rar).then(ok=>{w.hold=false;if(!ok){toast(`${s.name}「また あそぼうね」`);return}joinMon(w.sp,w)}),900)}
 function joinMon(sp,w){const s=SPECIES[sp];if(w){w.alive=false;w.mesh.visible=false;w.re=40;popEmote(field,w.mesh.position,'love')}
@@ -3171,7 +3208,7 @@ const AREA_INFO={school:{name:'しょうがっこう',pic:'🏫',how:'bus',col:0
  gran:{name:'じいじと ばあばの いえ',pic:'🏡',how:'bus',col:0xf08a24,sub:'おりょうり・むかしばなし・はたけの こつ'},
  aloha:{name:'アロハじま',pic:'🌺',how:'ship',col:0x45d3dc,sub:'みなみの しま。たからさがし・フラダンス・くじら'}};
 function areaInit(){S.areas=S.areas||{};for(const k in AREA_INFO)S.areas[k]=Object.assign({visits:0,day:0,done:{},stamps:0,certs:0,love:0,best:{},book:{},cnt:{}},S.areas[k]);
- if(!S.edu.clock)S.edu.clock=[0,0];if(!S.edu.sub)S.edu.sub=[0,0]}
+ ['clock','sub','sort','color','shape'].forEach(k=>{if(!Array.isArray(S.edu[k]))S.edu[k]=[0,0]})}
 function areaDay(st){if(st.day!==S.day){st.day=S.day;st.done={}}}
 const aSt=()=>S.areas[AREA.id];
 const aDone=k=>{const st=aSt();areaDay(st);return!!st.done[k]};
@@ -3247,12 +3284,12 @@ const PICWORDS=[['🍎','りんご'],['🐱','ねこ'],['🐟','さかな'],['�
 function qWord(){const pool=shuffle(PICWORDS.slice()),[pic,ans]=pool[0],opts=shuffle([ans,pool[1][1],pool[2][1]]);
  return runQuiz('read','この えは なにかな？','この えは なにかな？ もじを よんでみよう',st=>{st.append(el('div',{style:'font-size:92px;text-align:center;line-height:1.25','data-raw':''},pic));const tip=el('div',{class:'qtip'},'もじを よんで えらんでね');st.append(tip);return{tip}},
   ans,opts,c=>{c.tip.textContent=`ヒント：さいしょの もじは「${ans[0]}」`;say(`さいしょの もじは ${ans[0]} だよ`,false)},miss=>`${miss?'そう！':'せいかい！'} ${ans} だね`,true)}
-function qClock(){const half=lvOf('clock')>=2,h=ri(1,12),m=half&&Math.random()<.5?30:0,ans=timeName(h,m),opts=new Set([ans]);while(opts.size<3)opts.add(timeName(ri(1,12),half&&Math.random()<.5?30:0));
- return runQuiz('clock','なんじ かな？','とけいを みてね。なんじ かな？',st=>{st.innerHTML=clockSvg(h,m)+'<div class="qtip">みじかい はりが 「じ」、ながい はりが 「ふん」だよ</div>'},ans,shuffle([...opts]),null,()=>`せいかい！ ${ans}だね`)}
+function qClock(h0,m0,title){const half=lvOf('clock')>=2||m0===30,h=h0||ri(1,12),m=h0?(m0||0):half&&Math.random()<.5?30:0,ans=timeName(h,m),opts=new Set([ans]);while(opts.size<3)opts.add(timeName(ri(1,12),half&&Math.random()<.5?30:0));
+ return runQuiz('clock',title||'なんじ かな？',title?title+' とけいを みてね':'とけいを みてね。なんじ かな？',st=>{st.innerHTML=clockSvg(h,m)+'<div class="qtip">みじかい はりが 「じ」、ながい はりが 「ふん」だよ</div>'},ans,shuffle([...opts]),null,()=>`せいかい！ ${ans}だね`)}
 function qColor(title,spoken){const pool=shuffle(COLORS3.slice()),[ans,col]=pool[0],opts=shuffle(pool.slice(0,3).map(x=>x[0]));
- return runQuiz('read',title||'これは なにいろ？',spoken||'これは なにいろ かな？',st=>{st.innerHTML=`<div style="width:120px;height:120px;margin:auto;border:4px solid #24232c;border-radius:16px;background:${col}"></div>`},ans,opts,null,()=>`せいかい！ ${ans}だね`)}
+ return runQuiz('color',title||'これは なにいろ？',spoken||'これは なにいろ かな？',st=>{st.innerHTML=`<div style="width:120px;height:120px;margin:auto;border:4px solid #24232c;border-radius:16px;background:${col}"></div>`},ans,opts,null,()=>`せいかい！ ${ans}だね`)}
 function qShape(){const names=shuffle(Object.keys(SHAPES3)),ans=names[0],col=['#de5f7c','#3f7fbf','#f2c14e','#3f9a4e'][ri(0,3)];
- return runQuiz('read','これは なんの かたち？','これは なんの かたち かな？',st=>{st.innerHTML=`<svg viewBox="0 0 100 100" width="140" height="140" style="display:block;margin:auto"><g fill="${col}" stroke="#24232c" stroke-width="4">${SHAPES3[ans]}</g></svg>`},ans,shuffle(names.slice(0,3)),null,()=>`せいかい！ ${ans}だね`)}
+ return runQuiz('shape','これは なんの かたち？','これは なんの かたち かな？',st=>{st.innerHTML=`<svg viewBox="0 0 100 100" width="140" height="140" style="display:block;margin:auto"><g fill="${col}" stroke="#24232c" stroke-width="4">${SHAPES3[ans]}</g></svg>`},ans,shuffle(names.slice(0,3)),null,()=>`せいかい！ ${ans}だね`)}
 function qNum(K){K=K||['carrot','strawberry','tomato','berry','pencil'][ri(0,4)];const r=Math.random();
  if(r<.34)return quizCount(ri(3,Math.max(3,lvMax('count'))),K);
  if(r<.7||lvOf('add')<2){const mx=Math.max(3,lvMax('add')),a=ri(1,Math.max(1,mx-2)),b=ri(1,Math.max(1,mx-a));return quizAdd(a,b,K)}
@@ -3659,7 +3696,10 @@ $('#startCont').onclick=()=>start(saved,true);
 S=newState();if(saved&&saved.kid===false)S.kid=false;eduInit();buildExterior();if(S.kid){document.body.classList.add('kid');$('#kidIntro').hidden=false;$('#adultIntro').hidden=true;kidText($('#app'))}
 $('#sheetB').addEventListener('click',e=>{if(e.target.closest('button,input'))return;const t=e.target.closest('.n,.s,.note,.sec');if(t&&S.kid)say(t.textContent,true)});
 $('#sheetT').addEventListener('click',()=>{if(S.kid)say($('#sheetT').textContent,true)});
-$('#clock').addEventListener('click',()=>{if(S.kid)say(`いまは ${timeWords()} だよ`,true)});
+let clockQHr=-1;$('#clock').addEventListener('click',()=>{if(!S.kid)return;
+ const hh=Math.floor(S.time/60),mi=Math.floor(S.time%60),half=lvOf('clock')>=2,m=mi<10?0:half&&mi>=25&&mi<35?30:-1,hk=(S.day||0)*24+hh;
+ if(m>=0&&hk!==clockQHr&&(LEARN_P[S.learn]||0)>0&&!busy()){clockQHr=hk;const bm=buddyMon(),t=bm?`${bm.name}「いま なんじ かな？」`:'いま なんじ かな？';qClock(hh%12||12,m,t).then(ok=>{if(ok)say(`いまは ${timeWords()} だよ`,true)});return}
+ say(`いまは ${timeWords()} だよ`,true)});
 $('#wq').addEventListener('click',()=>{if(S.quest)say(questText(),true)});
 $('#coins').parentElement.addEventListener('click',()=>{if(S.kid)say(`コインは ${S.coins}まい`,true)});
 $('#berries').parentElement.addEventListener('click',()=>{if(S.kid)say(`きのみは ${S.inv.berry}こ`,true)});
