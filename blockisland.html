@@ -2964,6 +2964,7 @@ function sitDown(seat,meal){closeSheet();stopAuto();const sc=scene==='field'?fie
  SIT={seat,meal,plate,t:0,bites:0,phase:meal?'start':'sit',sc};if(seat.kind==='sofa'){SIT.yaw0=camS.tYaw;camS.tYaw=seat.face}
  const bar=$('#sitBar');bar.hidden=false;$('#sitBtn').hidden=!!meal;$('#sitMsg').textContent=meal?'いただきます！':`${seat.kind==='log'?'まるたに':seat.kind==='sofa'?'ソファに':'いすに'} すわったよ`;kidText(bar);say(meal?'いただきます！':$('#sitMsg').textContent,true)}
 function sitTick(dt,T){const s=SIT;if(!s)return;if(s.piano){pianoTick(dt,T);return}s.t+=dt;const P=player,g=P.g,st=s.seat;
+ if(st.kind==='hammock'){const sw=Math.sin(T*1.6)*.08;g.rotation.order='YXZ';g.rotation.set(-Math.PI/2+sw*.5,Math.PI/2,0);g.position.set(st.x+.55,st.y+.42+Math.abs(sw)*.3,st.z+sw*.35);P.legL.rotation.x=P.legR.rotation.x=0;P.armL.rotation.x=P.armR.rotation.x=0;P.armL.rotation.z=-.12;P.armR.rotation.z=.12;return}
  const gy=scene==='field'?(hg[tileAt(st.x,st.z)]||1)-1+st.y:st.y;g.position.set(st.x,gy,st.z);g.rotation.y=st.face;facing=st.face;
  P.legL.rotation.x=P.legR.rotation.x=-1.45;P.armL.rotation.x=-.5;P.armR.rotation.x=-.5;
  if(s.phase==='start'&&s.t>1.2){s.phase='eat';s.t=0}
@@ -2972,7 +2973,7 @@ function sitTick(dt,T){const s=SIT;if(!s)return;if(s.piano){pianoTick(dt,T);retu
  if(s.phase==='done'&&s.t>.8&&!s.said){s.said=1;$('#sitMsg').textContent='ごちそうさまでした！';kidText($('#sitMsg'));say('ごちそうさまでした！',true);eatNow(s.meal);popEmote(s.sc,g.position,'love')}
  if(s.phase==='done'&&s.t>2.4)standUp()}
 function standUp(){const s=SIT;if(!s)return;if(s.yaw0!=null&&!s.piano)camS.tYaw=s.yaw0;if(s.plate)s.sc.remove(s.plate);SIT=null;$('#sitBar').hidden=true;
- const st=s.seat,P=player;P.legL.rotation.x=P.legR.rotation.x=0;P.armL.rotation.x=P.armR.rotation.x=0;
+ const st=s.seat,P=player;P.legL.rotation.x=P.legR.rotation.x=0;P.armL.rotation.x=P.armR.rotation.x=0;P.armL.rotation.z=P.armR.rotation.z=0;if(P.g.rotation.order!=='XYZ'){const ry=P.g.rotation.y;P.g.rotation.order='XYZ';P.g.rotation.set(0,ry,0)}
  if(scene==='home'){const cands=[0,Math.PI/2,-Math.PI/2,Math.PI].map(d=>[st.x+Math.sin(st.face+d)*.85,st.z+Math.cos(st.face+d)*.85]);const ok=cands.find(([x,z])=>canWalkHome(x,z));if(ok){homePos.x=ok[0];homePos.z=ok[1]}}
  updateHud()}
 function openChair(f){const own=MEALS.filter(m=>S.inv['m_'+m.id]>0);openSheet('いす',p=>{line(p,own.length?'すわって なにを たべる？':'たべる ごはんが ないよ。キッチンの「じぶんの ごはん」で つくろう');
