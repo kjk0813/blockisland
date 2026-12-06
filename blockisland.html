@@ -1369,7 +1369,7 @@ function speakNow(text,retry,force){if(!voiceReady())return;if(retry){if(retry!=
  spT=setTimeout(()=>{if(id!==spSeq)return;spLastT=text;spLastAt=Date.now();try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){}},30)}catch(e){}}
 /* force=true：自分で おした🔊など（同じ文でも ながす）。force='tap'：設定に かかわらず ながすが、同じ文の くりかえしは しない（めあて行） */
 /* force='again'：設定は まもるが、同じ文の くりかえしを ゆるす（つりの「いまだ！」・おしい！・なぞりの ミスなど 合図） */
-function say(t,force){const ag=force==='again';if(ag)force=false;if(!voiceAPI||!S||!(S.voice||force)||!S.kid&&!force)return;speakNow(String(t).replace(/[★♥♡「」]/g,'').replace(/\n/g,'、'),false,force===true||ag)}
+function say(t,force){const ag=force==='again';if(ag)force=false;if(!voiceAPI||!S||!(S.voice||force)||!S.kid&&!force)return;speakNow(String(t).replace(/★(?=\s*[をがはのにでもとや])/g,'ほし').replace(/[★♥♡「」]/g,'').replace(/\n/g,'、'),false,force===true||ag)}
 
 /* learning settings & records */
 function eduInit(){if(S.kid==null)S.kid=true;if(S.voice==null)S.voice=true;if(!S.learn)S.learn='some';
