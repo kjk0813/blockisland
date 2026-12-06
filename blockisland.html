@@ -145,7 +145,16 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 #sleepV .stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff 50%,transparent),radial-gradient(2px 2px at 70% 20%,#fff 50%,transparent),radial-gradient(2px 2px at 40% 60%,#fff 50%,transparent),radial-gradient(2px 2px at 85% 55%,#fff 50%,transparent),radial-gradient(2px 2px at 10% 75%,#fff 50%,transparent);transition:opacity 1s}#sleepV.dawn .stars,#sleepV.morning .stars{opacity:0}
 #sleepV .zzz{position:absolute;left:50%;top:40%;transform:translateX(-50%);font:400 40px var(--f-disp);color:#cfe0ff;opacity:0;transition:opacity .8s}#sleepV.zz .zzz{opacity:1;animation:bob 1s infinite alternate}
 #sleepT{position:relative;font:400 30px var(--f-disp);color:#fff;text-shadow:0 2px 0 #24232c}#sleepV.morning #sleepT{color:#24232c;text-shadow:none}
-.lk{position:relative;background:#fffaf0;border:4px solid var(--ink);border-radius:14px;padding:18px;width:min(86vw,360px);display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:4px 4px 0 var(--ink)}.lk-t{font:400 26px var(--f-disp)}#lockLeft{font:400 17px var(--f-disp)}.lk-s{font-size:14px;color:var(--muted)}#lockAsk{display:flex;flex-direction:column;gap:6px;font-size:13px}#lockAsk[hidden]{display:none}
+.lk{position:relative;background:#fffaf0;border:4px solid var(--ink);border-radius:14px;padding:18px;width:min(86vw,360px);display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:4px 4px 0 var(--ink)}.lk-t{font:400 26px var(--f-disp)}#lockLeft{font:400 17px var(--f-disp)}.lk-s{font-size:14px;color:var(--muted)}
+#timeV{position:absolute;inset:0;z-index:12;background:rgba(255,236,200,.92);display:flex;align-items:center;justify-content:center;padding:12px}
+#timeV .lk{align-items:center;gap:14px;max-height:calc(100% - 24px);overflow:auto}#timeV .btn{align-self:stretch;min-height:54px;font-size:20px}
+.tclk{position:relative;width:min(38vw,150px);aspect-ratio:1;flex:none;border-radius:50%;background:#fff;border:6px solid var(--ink);box-shadow:inset 0 0 0 6px #ffd75e}
+.tclk i{position:absolute;left:50%;bottom:50%;width:8px;margin-left:-4px;border-radius:4px;background:var(--ink);transform-origin:50% 100%}
+.tclk .hh{height:26%;transform:rotate(-60deg)}.tclk .mm{height:38%;background:#de5f7c;animation:tclk 4s linear infinite}
+.tclk b{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--ink)}
+.tclk u{position:absolute;left:50%;top:5%;width:6px;height:12%;margin-left:-3px;background:var(--ink);transform-origin:50% 375%}
+@keyframes tclk{to{transform:rotate(360deg)}}
+#timeT{font:400 24px var(--f-disp);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}#lockAsk{display:flex;flex-direction:column;gap:6px;font-size:13px}#lockAsk[hidden]{display:none}
 #mehun{gap:5px}#mehun .mbar{width:44px;height:9px;border:2px solid var(--ink);border-radius:5px;background:var(--paper-2);overflow:hidden;display:block}#mehun .mbar i{display:block;height:100%}#mehun.buff{background:#fff3c4}
 #fv{position:absolute;inset:0;background:#0d3b66;touch-action:none}#fvc{position:absolute;inset:0;width:100%;height:100%}
 .fvtop{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:10px;align-items:flex-start;padding:0 12px;pointer-events:none}.fvtop .btn{pointer-events:auto}
@@ -490,6 +499,7 @@ body.big #toast{zoom:1.25}body.big #stat{zoom:1.12}
    <div id="hwParent" hidden data-raw><div class="small">保護者の方へ：取り組みを確認したら、答えを入力して評価してください</div><div id="hwQ"></div><input id="hwIn" inputmode="numeric" autocomplete="off" aria-label="答え"><div class="err" id="hwErr"></div><div class="grid2"><button class="btn g sm" id="hwHana">💮 はなまる</button><button class="btn g sm" id="hwMaru">⭕ まる</button></div><div class="grid2"><button class="btn w sm" id="hwBack">もどる</button><button class="btn w sm" id="hwSkip">今日はなし</button></div></div>
    <div id="hwDone" hidden><div id="hwMedal"></div><div id="hwReward"></div><button class="btn g" id="hwOk">あそびに もどる</button></div></div></div>
   <div id="lockV" hidden><div class="moon"></div><div class="lk"><div class="lk-t">おやすみちゅう</div><div id="lockLeft"></div><div class="lk-s">また あとで いっしょに あそぼうね</div><button class="btn w sm" id="lockBtn">おうちの方へ</button><div id="lockAsk" hidden data-raw><div>保護者の方は答えを入力すると解除できます</div><div id="lockQ" style="font:400 22px var(--f-disp)"></div><input id="lockIn" inputmode="numeric" autocomplete="off" aria-label="答え"><div class="err" id="lockErr"></div><button class="btn g sm" id="lockOk">解除</button></div></div></div>
+  <div id="timeV" hidden role="dialog" aria-label="あそんだ じかん"><div class="lk"><div class="tclk" aria-hidden="true"><u></u><u style="transform:rotate(90deg)"></u><u style="transform:rotate(180deg)"></u><u style="transform:rotate(270deg)"></u><i class="hh"></i><i class="mm"></i><b></b></div><div id="timeT"></div><button class="btn g" id="timeOk">わかった</button></div></div>
   <div id="cineTop" class="cbar"></div><div id="cineBot" class="cbar"></div><div id="cineCap"></div><button id="cineSkip" class="btn w sm" hidden>とばす</button>
   <section id="chop" class="px" hidden role="dialog" aria-label="きを きる">
     <div class="ttl" id="chopT">きを きる</div>
@@ -1292,7 +1302,7 @@ function openSheet(title,fn,raw){const was=!$('#sheet').hidden&&sheetRender;if(!
 function renderSheet(){if(!sheetRender)return;const b=$('#sheetB'),st=b.scrollTop;b.innerHTML='';sheetRender(b);b.scrollTop=st;updateHud()}
 function closeSheet(){$('#sheet').hidden=true;sheetRender=null;SHSTK.length=0;$('#sheetBk').hidden=true}
 $('#sheetX').onclick=closeSheet;
-let _bz=null;const busy=()=>{if(voyage||slash||SIT)return true;if(!_bz)_bz=['#sheet','#cap','#title','#quiz','#fish','#chop','#fv','#sleepV','#lockV','#cookV','#bt','#dv','#hwV','#busV','#stV','#avV','#tripV','#gymV','#writeV'].map(q=>$(q));for(const e of _bz)if(e&&!e.hidden)return true;return false};
+let _bz=null;const busy=()=>{if(voyage||slash||SIT)return true;if(!_bz)_bz=['#sheet','#cap','#title','#quiz','#fish','#chop','#fv','#sleepV','#lockV','#cookV','#bt','#dv','#hwV','#busV','#stV','#avV','#tripV','#gymV','#writeV','#timeV'].map(q=>$(q));for(const e of _bz)if(e&&!e.hidden)return true;return false};
 function el(tag,attrs,html){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==='on')e.onclick=attrs.on;else e.setAttribute(k,attrs[k])}if(html!=null)e.innerHTML=html;return e}
 function hex(c){return'#'+c.toString(16).padStart(6,'0')}
 function row(p,{sw,name,sub,btn,cls,on}){const r=el('div',{class:'item'});if(sw!=null){const s=el('div',{class:'swatch',style:`background:${hex(sw)}`});r.append(s)}const t=el('div',{class:'t'});t.append(el('div',{class:'n'},name));if(sub)t.append(el('div',{class:'s'},sub));r.append(t);if(btn){const b=el('button',{class:'btn '+(cls||'')},btn);b.onclick=on;r.append(b)}p.append(r);return r}
@@ -1350,11 +1360,16 @@ function pickVoice(){try{jaVoices=speechSynthesis.getVoices().filter(x=>/^ja/i.t
  const offline=navigator.onLine===false;jaVoice=want||ok.find(v=>v.localService)||(offline?null:ok[0])||null}catch(e){}}
 if(voiceAPI){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}addEventListener('online',pickVoice);addEventListener('offline',pickVoice)}
 const voiceReady=()=>{if(!jaVoice)pickVoice();return!!jaVoice};
-function speakNow(text,retry){if(!voiceReady())return;const v=jaVoice;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.voice=v;u.rate=.9;u.pitch=1.15;let started=false;u.onstart=()=>{started=true};
- u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;if(!v.localService||!started){badVoice.add(v.name);pickVoice();if(!retry&&jaVoice&&jaVoice!==v)speakNow(text,true)}};
- if(!v.localService)setTimeout(()=>{if(!started&&!speechSynthesis.speaking&&jaVoice===v&&navigator.onLine===false){badVoice.add(v.name);pickVoice();if(!retry&&jaVoice&&jaVoice!==v)speakNow(text,true)}},1500);
- setTimeout(()=>{try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){}},30)}catch(e){}}
-function say(t,force){if(!voiceAPI||!S||!(S.voice||force)||!S.kid&&!force)return;speakNow(String(t).replace(/[★♥♡「」]/g,'').replace(/\n/g,'、'))}
+/* 読み上げ：まだ話していない予約は とりけして いちばん新しい文だけ（spT）・同じ文は4秒いないに くりかえさない（force は べつ）・再試行は あとから ほかの文が きたら しない（spSeq） */
+let spT=0,spSeq=0,spLastT='',spLastAt=0;
+function speakNow(text,retry,force){if(!voiceReady())return;if(retry){if(retry!==spSeq)return}else{if(!force&&text===spLastT&&Date.now()-spLastAt<4000)return;spSeq++}
+ const id=spSeq,v=jaVoice;try{clearTimeout(spT);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.voice=v;u.rate=.9;u.pitch=1.15;let started=false;u.onstart=()=>{started=true};
+ u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;if(!v.localService||!started){badVoice.add(v.name);pickVoice();if(!retry&&id===spSeq&&jaVoice&&jaVoice!==v)speakNow(text,id)}};
+ if(!v.localService)setTimeout(()=>{if(id===spSeq&&!started&&!speechSynthesis.speaking&&jaVoice===v&&navigator.onLine===false){badVoice.add(v.name);pickVoice();if(!retry&&jaVoice&&jaVoice!==v)speakNow(text,id)}},1500);
+ spT=setTimeout(()=>{if(id!==spSeq)return;spLastT=text;spLastAt=Date.now();try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){}},30)}catch(e){}}
+/* force=true：自分で おした🔊など（同じ文でも ながす）。force='tap'：設定に かかわらず ながすが、同じ文の くりかえしは しない（めあて行） */
+/* force='again'：設定は まもるが、同じ文の くりかえしを ゆるす（つりの「いまだ！」・おしい！・なぞりの ミスなど 合図） */
+function say(t,force){const ag=force==='again';if(ag)force=false;if(!voiceAPI||!S||!(S.voice||force)||!S.kid&&!force)return;speakNow(String(t).replace(/[★♥♡「」]/g,'').replace(/\n/g,'、'),false,force===true||ag)}
 
 /* learning settings & records */
 function eduInit(){if(S.kid==null)S.kid=true;if(S.voice==null)S.voice=true;if(!S.learn)S.learn='some';
@@ -1381,7 +1396,7 @@ function cheer(msg){const m=$('#qMsg');m.textContent=msg;m.className='yay';say(m
 function runQuiz(kind,title,spoken,build,correct,opts,hint,okMsg,low){return new Promise(res=>{const rec=S.edu[kind];rec[1]++;qOpen(title,spoken,low);const ctx=build($('#qStage'))||{};let miss=0;const box=$('#qCh');box.classList.toggle('words1',['read','color','shape','clock'].includes(kind));
  opts.forEach(o=>{const b=el('button',{class:'qc','data-v':String(o)},String(o));b.onclick=()=>{if(b.disabled)return;
   if(String(o)===String(correct)){b.classList.add('ok');dailyHit('q_'+kind);[...box.children].forEach(x=>x.disabled=true);if(!miss)rec[0]++;stickerCheck();cheer(okMsg(miss));setTimeout(()=>{qClose();res(true)},2000)}
-  else{miss++;b.classList.add('ng');b.disabled=true;$('#qMsg').textContent='おしい！ もういちど';$('#qMsg').className='';say('おしい！ もういちど',false);if(hint)setTimeout(()=>hint(ctx,miss),700);if(miss>=2){const c=[...box.children].find(x=>x.dataset.v===String(correct));if(c)c.classList.add('hint')}}};box.append(b)});
+  else{miss++;b.classList.add('ng');b.disabled=true;$('#qMsg').textContent='おしい！ もういちど';$('#qMsg').className='';say('おしい！ もういちど','again');if(hint)setTimeout(()=>hint(ctx,miss),700);if(miss>=2){const c=[...box.children].find(x=>x.dataset.v===String(correct));if(c)c.classList.add('hint')}}};box.append(b)});
  $('#qSkip').onclick=()=>{qClose();res(false)};kidText($('#quiz'))})}
 
 function quizCount(n,kind){return runQuiz('count',`${ITEMN[kind]}は いくつ あるかな？`,`${ITEMN[kind]}は いくつ あるかな？ さわって かぞえてみよう`,st=>{const bl=[];for(let i=0;i<n;i++){const d=itemBlock(kind);st.append(d);bl.push(d)}st.append(el('div',{class:'qtip'},'さわると かぞえられるよ'));return counter(bl)},
@@ -1566,7 +1581,7 @@ function startFishing(sp){const dir=Math.atan2(sp.x-fieldPos.x,sp.z-fieldPos.z);
 function endFishing(){fishing=null;bobber.visible=false;fishRod.visible=false;$('#fish').hidden=true}
 function rollFish(){const night=hour()>=19||hour()<5,pool=FISH.filter(f=>!f.night||night),tot=pool.reduce((a,f)=>a+f.p,0);let r=Math.random()*tot;for(const f of pool){r-=f.p;if(r<=0)return f}return pool[0]}
 function tickFishing(dt,T){if(!fishing)return;const f=fishing;bobber.position.y=.56+Math.sin(T*3)*.03;
- if(f.st==='wait'){f.t-=dt;if(f.t<=0){f.st='bite';f.t=f.win;burst(field,bobber.position.x,.6,bobber.position.z,0xbfe6ff,8);$('#fishMsg').textContent='ひいてる！ いまだ！';say('いまだ！',false)}}
+ if(f.st==='wait'){f.t-=dt;if(f.t<=0){f.st='bite';f.t=f.win;burst(field,bobber.position.x,.6,bobber.position.z,0xbfe6ff,8);$('#fishMsg').textContent='ひいてる！ いまだ！';say('いまだ！','again')}}
  else if(f.st==='bite'){bobber.position.y=.4+Math.sin(T*30)*.05;f.t-=dt;if(f.t<=0){f.st='miss';$('#fishMsg').textContent='にげられちゃった… もういちど？';$('#fishGo').textContent='もういちど'}}}
 function pullFish(){const f=fishing;if(!f)return;
  if(f.st==='miss'){f.st='wait';f.t=1.5+Math.random()*3;$('#fishMsg').textContent='うきが しずんだら「ひく！」を おしてね';$('#fishGo').textContent='ひく！';return}
@@ -1729,6 +1744,7 @@ function openMenu(){openSheet('メニュー',p=>{const L=lvl();
   seg('こどもモード',[[true,'オン'],[false,'オフ']],!!S.kid,v=>{if(v===!!S.kid)return;S.kid=v;save();location.reload()});
   seg('読み上げ',[[true,'オン'],[false,'オフ']],!!S.voice,v=>{S.voice=v;if(v)say('よみあげを オンに したよ',true);renderSheet()});
   seg('ねたら休む',[['off','なし'],['30','30分'],['60','1時間'],['morning','朝まで']],S.sleepLock||'off',v=>{S.sleepLock=v;renderSheet()});
+  seg('あそぶ時間のおしらせ',[['off','なし'],['30','30分'],['60','1時間']],S.playAlarm||'30',v=>{S.playAlarm=v;const P=playGet();P.n=(v==='30'||v==='60')?playNext(P.ms,+v):0;playWait=0;playSave();save();renderSheet()});
   seg('学びの頻度',[['many','たくさん'],['some','ときどき'],['off','なし']],S.learn,v=>{S.learn=v;renderSheet()});seg('文字の大きさ',[[0,'ふつう'],[1,'おおきい']],S.big?1:0,v=>{S.big=!!v;document.body.classList.toggle('big',S.big);save();renderSheet()});
   {pickVoice();const box=el('div',{class:'segrow'});box.append(el('span',null,'声'));
    if(jaVoices.length){const sel=el('select',{id:'voiceSel',style:'font-size:13px;padding:4px;border:2px solid var(--ink);border-radius:4px;max-width:12em'});jaVoices.forEach(v=>{const o=el('option',{value:v.name},`${v.name}${v.localService?'（オフライン可）':'（ネットが必要）'}`);if(jaVoice&&v.name===jaVoice.name)o.selected=true;sel.append(o)});sel.onchange=()=>{S.voiceName=sel.value;badVoice.delete(sel.value);pickVoice();say('こんにちは',true)};box.append(sel)}
@@ -1974,7 +1990,7 @@ function fvMsg(t){$('#fvMsg').textContent=t;kidText($('#fv'))}
 function fvSize(){const c=$('#fvc'),d=Math.min(2,devicePixelRatio||1);c.width=innerWidth*d;c.height=innerHeight*d}
 addEventListener('resize',()=>{if(FV)fvSize()});
 function fvDown(){if(!FV)return;const f=FV;
- if(f.phase==='wait'||f.phase==='approach'){f.phase='wait';f.t=fishWait();f.swim.forEach(s=>s.dir*=-1);fvMsg('はやすぎた！ さかなが にげちゃった。もうすこし まってね');say('もうすこし まってね');return}
+ if(f.phase==='wait'||f.phase==='approach'){f.phase='wait';f.t=fishWait();f.swim.forEach(s=>s.dir*=-1);fvMsg('はやすぎた！ さかなが にげちゃった。もうすこし まってね');say('もうすこし まってね','again');return}
  if(f.phase==='bite'){f.phase='reel';const fd=f.target.f;f.diff=Math.min(.9,.2+fd.max/70);f.zs=S.kid?.36:.27;f.prog=.35;f.zone=.5;f.zv=0;f.fy=.5;f.ft=.5;fvMsg('おしている あいだ みどりが あがるよ。さかなを みどりの なかに いれてね');$('#fvBtn').textContent='おして まく';say('ボタンを おして みどりで さかなを つかまえよう');f.hold=true;return}
  if(f.phase==='reel'){f.hold=true;return}
  if(f.phase==='result')fvFinish()}
@@ -1983,13 +1999,13 @@ function rollFishPool(pool){const night=hour()>=19||hour()<5,c=FISH.filter(f=>f.
 function fvTick(dt,T){const f=FV;if(!f)return;
  f.swim.forEach(s=>{if(s===f.target&&(f.phase==='approach'||f.phase==='bite'))return;s.x+=s.dir*s.sp*dt;if(s.x<-.1)s.x=1.1;if(s.x>1.1)s.x=-.1;s.ph+=dt});
  if(f.phase==='wait'){f.t-=dt;if(f.t<=0){const fd=rollFishPool(f.pool);let s=f.swim.find(x=>x.f===fd);if(!s){s=f.swim[0];s.f=fd;s.len=.05+(fd.max/60)*.08}f.target=s;f.catchF=fd;f.phase='approach'}}
- else if(f.phase==='approach'){const s=f.target,hx=.5,hy=.6;s.x+=(hx-s.x-s.dir*s.len*.6)*Math.min(1,dt*1.6);s.y+=(hy-s.y)*Math.min(1,dt*1.6);s.dir=s.x<hx?1:-1;if(Math.abs(s.y-hy)<.02){f.phase='bite';f.t=S.kid?1.6:1.1;fvMsg('いまだ！ タップ！');say('いまだ！',false)}}
+ else if(f.phase==='approach'){const s=f.target,hx=.5,hy=.6;s.x+=(hx-s.x-s.dir*s.len*.6)*Math.min(1,dt*1.6);s.y+=(hy-s.y)*Math.min(1,dt*1.6);s.dir=s.x<hx?1:-1;if(Math.abs(s.y-hy)<.02){f.phase='bite';f.t=S.kid?1.6:1.1;fvMsg('いまだ！ タップ！');say('いまだ！','again')}}
  else if(f.phase==='bite'){f.t-=dt;if(f.t<=0){f.phase='wait';f.t=fishWait();f.target.dir*=-1;f.target=null;fvMsg('にげられちゃった… うきが しずんだら タップ！')}}
  else if(f.phase==='reel'){f.fTimer-=dt;if(f.fTimer<=0){f.fTimer=.5+Math.random()*1.1*(1.2-f.diff);f.ft=Math.random()*(.3+f.diff*.7)+(1-(.3+f.diff*.7))/2}
   f.fy+=(f.ft-f.fy)*Math.min(1,dt*(.8+f.diff*2.2));
   f.zv+=(f.hold?2.4:-2.0)*dt;f.zv*=Math.pow(.2,dt);f.zone+=f.zv*dt;const lo=f.zs/2,hi=1-f.zs/2;if(f.zone<lo){f.zone=lo;f.zv=0}if(f.zone>hi){f.zone=hi;f.zv=0}
   const inside=Math.abs(f.fy-f.zone)<f.zs/2;f.prog+=(inside?.3:-(S.kid?.1:.18))*dt;
-  if(f.prog>=1){fvCatch()}else if(f.prog<=0){f.phase='wait';f.t=fishWait()+1;f.target=null;fvMsg('にげられちゃった… もういちど！');$('#fvBtn').textContent='タップ';say('にげられちゃった')}}
+  if(f.prog>=1){fvCatch()}else if(f.prog<=0){f.phase='wait';f.t=fishWait()+1;f.target=null;fvMsg('にげられちゃった… もういちど！');$('#fvBtn').textContent='タップ';say('にげられちゃった','again')}}
  fvDraw(T)}
 function fvCatch(){const f=FV,fd=f.catchF;let mon=null;if(Math.random()<.06){mon=POOL_MON[f.pool]}
  f.phase='result';$('#fvBtn').textContent='やったね';
@@ -2190,6 +2206,22 @@ function startSleep(){if(!sleepy()){toast('まだ あかるいよ。よるに �
 let lockTimer=null;
 function showLock(){const st=lockState();if(!st){$('#lockV').hidden=true;return false}running=false;save();const v=$('#lockV');v.hidden=false;$('#lockAsk').hidden=true;
  const tick=()=>{const s=lockState();if(!s){clearInterval(lockTimer);$('#lockV').hidden=true;location.reload();return}const ms=s.until-Date.now(),m=Math.ceil(ms/60000);$('#lockLeft').textContent=m>90?`あさに なったら また あそぼうね`:`あと ${m}ぷん ねんねしたら また あそべるよ`;kidText(v)};tick();clearInterval(lockTimer);lockTimer=setInterval(tick,15000);return true}
+/* あそびタイマー：みえている あいだ（タイトル・おやすみ画面のときは のぞく）遊んだ時間を localStorage に 1日ぶん。S.playAlarm 分で しらせ、あとは 10分ごと。しらせるだけ */
+const PLAY_KEY='blockisland_play';let playD=null,playLast=0,playSaveT=0,playWait=0;
+function playGet(){const d=dayKey();if(!playD){try{playD=JSON.parse(localStorage.getItem(PLAY_KEY)||'null')}catch(e){playD=null}}
+ if(!playD||typeof playD!=='object'||playD.d!==d||!(playD.ms>=0))playD={d,ms:0,n:0};if(!(playD.n>=0))playD.n=0;return playD}
+/* つぎの区切りが いまの ms より あとに なる n（せっていを かえたとき） */
+const playNext=(ms,a)=>ms>=a*60000?Math.floor((ms/60000-a)/10)+1:0;
+function playSave(){if(!playD)return;try{localStorage.setItem(PLAY_KEY,JSON.stringify(playD))}catch(e){}}
+const minYomi=m=>{if(m%10||m<10||m>=200)return`${m}ふん`;const h=Math.floor(m/100),t=m%100/10;return(h?'ひゃく':'')+(t?['','じゅっ','にじゅっ','さんじゅっ','よんじゅっ','ごじゅっ','ろくじゅっ','ななじゅっ','はちじゅっ','きゅうじゅっ'][t]+'ぷん':'').replace(/^ひゃく$/,'ひゃっぷん')};
+function playTick(){const now=Date.now(),dt=playLast?Math.max(0,Math.min(5000,now-playLast)):0;playLast=now;
+ if(!S||!titleEl.hidden||!$('#lockV').hidden||document.visibilityState!=='visible')return;
+ const P=playGet();P.ms+=dt;if(now-playSaveT>=10000){playSaveT=now;playSave()}
+ const a=S.playAlarm;if((a!=='30'&&a!=='60')||!$('#timeV').hidden)return;if(P.ms<(+a+P.n*10)*60000){playWait=0;return}
+ if(busy()){if(!playWait)playWait=now;if(now-playWait<60000)return}playWait=0;const k=Math.max(P.n,playNext(P.ms,+a)-1),mins=+a+k*10;P.n=k+1;playSave();
+ const v=$('#timeV');$('#timeT').innerHTML=`${mins}ぷん あそんだよ。<br>ちょっと おやすみ しようか`;v.hidden=false;kidText(v);say(`${minYomi(mins)} あそんだよ。ちょっと おやすみ しようか`)}
+setInterval(playTick,1000);
+$('#timeOk').onclick=()=>{$('#timeV').hidden=true};
 function lockAsk(){const a=ri(12,19),b=ri(6,9);$('#lockQ').textContent=`${a} × ${b} = ?`;$('#lockAsk').hidden=false;$('#lockIn').value='';$('#lockErr').textContent='';$('#lockOk').onclick=()=>{if(+$('#lockIn').value===a*b){try{localStorage.removeItem(LOCK_KEY)}catch(e){}location.reload()}else $('#lockErr').textContent='ちがいます'}}
 
 /* ---------- player's own meals with a step-by-step cooking game ---------- */
@@ -2223,11 +2255,11 @@ function cookRender(){const c=CK,m=c.m,st=m.steps[c.step],[type,text,cnt,verb]=s
  kidText($('#cookV'))}
 function cookGo(){const c=CK;if(!c||c.lock)return;const st=c.m.steps[c.step],[type,text,cnt]=st;
  if(type==='crack'||type==='cut'||type==='tap'||type==='build'){c.n++;say(String(c.n),true);if(type==='cut'){c.knife=1;setTimeout(()=>{c.knife=0;if(CK)cookRender()},140)}if(c.n>=cnt){if(type!=='build')c.n=0;c.lock=1;setTimeout(()=>{if(CK)CK.lock=0;cookNext()},350)}cookRender();return}
- if(type==='fry'||type==='simmer'){if(!c.run){c.run=true;c.pos=0;c.dir=1;cookRender();say('みどりの ところで いま！ を おしてね');return}
-  c.run=false;const ok=c.pos>=c.zone[0]&&c.pos<=c.zone[1];if(ok){c.stars++;$('#ckMsg').textContent='ちょうど いい！';say('ちょうど いい！')}else{$('#ckMsg').textContent=c.pos<c.zone[0]?'ちょっと はやかった。でも だいじょうぶ！':'ちょっと こげちゃった。でも だいじょうぶ！';say('だいじょうぶ！')}c.timing++;c.lock=1;setTimeout(()=>{if(CK)CK.lock=0;cookNext()},900);return}
+ if(type==='fry'||type==='simmer'){if(!c.run){c.run=true;c.pos=0;c.dir=1;cookRender();say('みどりの ところで いま！ を おしてね','again');return}
+  c.run=false;const ok=c.pos>=c.zone[0]&&c.pos<=c.zone[1];if(ok){c.stars++;$('#ckMsg').textContent='ちょうど いい！';say('ちょうど いい！','again')}else{$('#ckMsg').textContent=c.pos<c.zone[0]?'ちょっと はやかった。でも だいじょうぶ！':'ちょっと こげちゃった。でも だいじょうぶ！';say('だいじょうぶ！','again')}c.timing++;c.lock=1;setTimeout(()=>{if(CK)CK.lock=0;cookNext()},900);return}
  if(type==='plate'){cookFinish()}}
 function cookNext(){const c=CK;if(!c)return;c.step++;c.n=0;if(c.step>=c.m.steps.length){cookFinish();return}cookRender()}
-function cookPick(o,b){const c=CK;if(!c)return;const st=c.m.steps[c.step];if(o===st[3]){b.classList.add('ok');c.done=1;S.edu.read[1]++;S.edu.read[0]++;stamp();say('せいかい！ '+o);cookRender();setTimeout(()=>cookNext(),900)}else{b.classList.add('ng');b.disabled=true;say('ちがうよ。もういちど')}}
+function cookPick(o,b){const c=CK;if(!c)return;const st=c.m.steps[c.step];if(o===st[3]){b.classList.add('ok');c.done=1;S.edu.read[1]++;S.edu.read[0]++;stamp();say('せいかい！ '+o);cookRender();setTimeout(()=>cookNext(),900)}else{b.classList.add('ng');b.disabled=true;say('ちがうよ。もういちど','again')}}
 function cookTick(dt){const c=CK;if(!c||!c.run)return;const sp=S.kid?.55:.8;c.pos+=c.dir*sp*dt;if(c.pos>1){c.pos=1;c.dir=-1}if(c.pos<0){c.pos=0;c.dir=1}$('#ckNeedle').style.left=c.pos*100+'%'}
 function cookFinish(){if(!CK||CK.finished)return;if(CK.m.onDone){const c=CK,m=c.m;c.finished=true;$('#ckSteps').innerHTML=m.steps.map((s,i)=>`<i class="done">${i+1}</i>`).join('');$('#ckMsg').textContent=m.doneMsg;say(m.doneMsg);$('#ckGo').hidden=false;$('#ckGo').textContent='やったね';kidText($('#cookV'));$('#ckGo').onclick=()=>{$('#ckGo').onclick=cookGo;CK=null;$('#cookV').hidden=true;m.onDone()};return}
  const c=CK,m=c.m,stars=c.timing?1+Math.round(2*c.stars/c.timing):3;S.inv['m_'+m.id]=(S.inv['m_'+m.id]||0)+1;S.edu.count[0]++;S.edu.count[1]++;stamp();
@@ -2579,7 +2611,7 @@ function updateCart(dt){const show=S.tools.cart&&S.cartShow&&scene==='field'&&!v
  const ang=Math.atan2(fieldPos.x-c.x,fieldPos.z-c.z);c.g.rotation.y=ang-Math.PI/2;c.g.userData.wh.forEach(w=>w.rotation.z-=mv/.25);
  if(c.load!==bagLoad())refreshCartLoad();
  if(mv>.001){player.armL.rotation.x=player.armR.rotation.x=.55}}
-function loadCheck(dt){const over=bagLoad()>loadCap();heavyT=Math.max(0,heavyT-dt);if(over&&heavyT<=0&&!busy()&&scene==='field'&&performance.now()-startAt>8000){heavyT=600;toast(`にもつが ${bagLoad()}こに なったよ。おうちの しまうばこで「ぜんぶ しまう」を おすと すっきり！`+(S.tools.cart?'':'（にぐるまが あると たくさん はこべるよ）'))}}
+function loadCheck(dt){const over=bagLoad()>loadCap();heavyT=Math.max(0,heavyT-dt);if(over&&heavyT<=0&&!busy()&&scene==='field'&&performance.now()-startAt>14000){heavyT=600;toast(`にもつが ${bagLoad()}こに なったよ。おうちの しまうばこで「ぜんぶ しまう」を おすと すっきり！`+(S.tools.cart?'':'（にぐるまが あると たくさん はこべるよ）'))}}
 
 /* --- storage box (しまうばこ) --- */
 Object.assign(FURN,{storage:{name:'しまうばこ',need:{plank:4,nail:4},desc:'いろんな ものを しまえる はこ'},
@@ -3222,7 +3254,7 @@ const AREA_INFO={school:{name:'しょうがっこう',pic:'🏫',how:'bus',col:0
  gran:{name:'じいじと ばあばの いえ',pic:'🏡',how:'bus',col:0xf08a24,sub:'おりょうり・むかしばなし・はたけの こつ'},
  aloha:{name:'アロハじま',pic:'🌺',how:'ship',col:0x45d3dc,sub:'みなみの しま。たからさがし・フラダンス・くじら'}};
 function areaInit(){S.areas=S.areas||{};for(const k in AREA_INFO)S.areas[k]=Object.assign({visits:0,day:0,done:{},stamps:0,certs:0,love:0,best:{},book:{},cnt:{}},S.areas[k]);
- ['clock','sub','sort','color','shape','write'].forEach(k=>{if(!Array.isArray(S.edu[k]))S.edu[k]=[0,0]});if(!S.edu.wchars||typeof S.edu.wchars!=='object')S.edu.wchars={};
+ ['clock','sub','sort','color','shape','write'].forEach(k=>{if(!Array.isArray(S.edu[k]))S.edu[k]=[0,0]});if(!S.edu.wchars||typeof S.edu.wchars!=='object')S.edu.wchars={};if(!['off','30','60'].includes(S.playAlarm))S.playAlarm='30';
  {const c=S.edu.wcoin;if(!c||typeof c!=='object'||typeof c.d!=='string'||typeof c.n!=='number'||!(c.n>=0))S.edu.wcoin={d:'',n:0}}}
 function areaDay(st){if(st.day!==S.day){st.day=S.day;st.done={}}}
 const aSt=()=>S.areas[AREA.id];
@@ -3378,7 +3410,7 @@ function wrBegin(ch){const W=WRT;if(ch){W.ch=ch;W.intro=''}wrFlush(true);Object.
  wrMsg('1の まるから やじるしの ほうへ なぞってね',true);say((dk?dk+'。':W.intro?W.intro+'。':W.ch+'。')+' 1の まるから やじるしの ほうへ なぞってね');kidText($('#writeV'))}
 function wrEnd(){const W=WRT;if(!W)return;wrFlush(true);WRT=null;$('#writeV').hidden=true;save();W.res(W.any)}
 function wrBtn(label,cls,on){const b=el('button',{class:'btn '+(cls||'g')},label);b.onclick=on;$('#wrBtns').append(b);return b}
-function wrMsg(t,quiet){$('#wrMsg').textContent=t;kidText($('#wrMsg'));if(!quiet)say(t)}
+function wrMsg(t,quiet,again){$('#wrMsg').textContent=t;kidText($('#wrMsg'));if(!quiet)say(t,again?'again':false)}
 function wrNum(){const W=WRT,n=WR[W.ch].length;$('#wrN').textContent=W.done?'できた！':`${Math.min(W.k+1,n)} / ${n}`}
 function wrLayout(){const c=$('#wrc'),side=innerWidth>innerHeight,sz=Math.max(160,Math.floor(side?Math.min(innerHeight-28,innerWidth-250,560):Math.min(innerWidth*.86,innerHeight-210,560)));$('#writeV').classList.toggle('side',side);const dpr=Math.min(2,devicePixelRatio||1);c.style.width=c.style.height=sz+'px';c.width=c.height=Math.round(sz*dpr)}
 addEventListener('resize',()=>{if(WRT)wrLayout()});
@@ -3392,10 +3424,10 @@ function wrStroke(u){const W=WRT,st=WR[W.ch],tp=st[W.k];if(!tp||W.done)return;
  W.pend={u,end:u[u.length-1],t:performance.now(),tm:setTimeout(()=>wrFlush(),WR_JOINT)}}
 function wrFail(u){const W=WRT,st=WR[W.ch],tp=st[W.k];if(!tp||W.done)return;
  /* タップや とても みじかい せんは ミスに しない */
- if(wrLen(u)<Math.max(3,wrLen(tp)*.2)){wrMsg('ゆびで せんを なぞってね');return}
+ if(wrLen(u)<Math.max(3,wrLen(tp)*.2)){wrMsg('ゆびで せんを なぞってね',false,1);return}
  if(!W.counted){W.counted=true;S.edu.write[1]++}const j=wrJudge(tp,u);W.miss++;W.bad={p:u,t:performance.now()};
- if(W.miss>=3){W.assist++;W.ink.push(null);W.k++;W.miss=0;if(W.k>=st.length)return wrFinish();wrMsg(`だいじょうぶ！ つぎは ${W.k+1}ばんの せんだよ`)}
- else wrMsg(j.why==='round'?'まるく なぞってみよう':j.why==='dir'?`おしい！ ${W.k+1}の まるから はじめてね`:j.why==='short'?'もうすこし ながく なぞってみよう':'おしい！ もういちど なぞってみよう');
+ if(W.miss>=3){W.assist++;W.ink.push(null);W.k++;W.miss=0;if(W.k>=st.length)return wrFinish();wrMsg(`だいじょうぶ！ つぎは ${W.k+1}ばんの せんだよ`,false,1)}
+ else wrMsg(j.why==='round'?'まるく なぞってみよう':j.why==='dir'?`おしい！ ${W.k+1}の まるから はじめてね`:j.why==='short'?'もうすこし ながく なぞってみよう':'おしい！ もういちど なぞってみよう',false,1);
  wrNum()}
 /* なぞりの コイン：はじめて 10・2かいめから 5・てつだい あり 2（じぶんで かいた かくが はんぶん みまんなら 0、1にち 10かいまで） */
 function wrCoin(good,first,own){const c=S.edu.wcoin,d=dayKey();if(c.d!==d){c.d=d;c.n=0}if(c.n>=10||!own)return 0;c.n++;const v=good?(first?10:5):2;S.coins+=v;return v}
@@ -3936,7 +3968,7 @@ $('#ckGo').onclick=cookGo;$('#ckNo').onclick=cancelCook;
 $('#lockBtn').onclick=lockAsk;$('#load').addEventListener('click',()=>{if(S.kid)say(`にもつは ${bagLoad()}こ。${loadCap()}こ までなら かるがる はこべるよ`,true)});$('#busOff').onclick=()=>busPick(true);$('#busStay').onclick=()=>busPick(false);$('#busSkip').onclick=()=>{if(!BUS)return;BUS.k=BUS.tgt;BUS.arrive=BUS.stops[BUS.tgt-1];BUS.state='out';BUS.outT=BUS.t-1;$('#busCh').hidden=true};$('#stc').addEventListener('pointerdown',e=>{e.preventDefault();stTap(e)});$('#stNo').onclick=closeStars;$('#stAgain').onclick=()=>{closeStars();openStars()};$('#hwShow').onclick=hwShowParent;$('#hwLater').onclick=closeHw;$('#hwBack').onclick=()=>{$('#hwParent').hidden=true;$('#hwMain').hidden=false};$('#hwHana').onclick=()=>hwJudge('hana');$('#hwMaru').onclick=()=>hwJudge('maru');$('#hwSkip').onclick=()=>hwJudge('skip');$('#hwOk').onclick=closeHw;addEventListener('resize',()=>{if(BUS)resizeBus();if(STV)resizeStars()});
 $('#qHome').onclick=()=>{if(busy()||scene!=='field'||!running)return;warpHome();toast('おうちの まえに もどったよ');updateHud()};$('#sheetBk').onclick=()=>sheetBack();
 $('#qL').onclick=()=>{if(busy()||!running)return;camS.tYaw-=Math.PI/4};$('#qR').onclick=()=>{if(busy()||!running)return;camS.tYaw+=Math.PI/4};
-$('#goal').onclick=ev=>{const onGoal=ev&&ev.target&&ev.target.closest&&ev.target.closest('.gm');if(dailyLeft()&&!onGoal){if(!busy())openDaily();return}const g=nextGoal();if(g)say(g,true)};
+$('#goal').onclick=ev=>{const onGoal=ev&&ev.target&&ev.target.closest&&ev.target.closest('.gm');if(dailyLeft()&&!onGoal){if(!busy())openDaily();return}const g=nextGoal();if(g)say(g,'tap')};
 $('#mm').onclick=()=>{if(!busy())openMap()};
 $('#qTurn').onclick=()=>{if(busy()||!running)return;camS.tYaw+=Math.PI;say('ぐるっと',true)};
 $('#avOk').onclick=avDone;$('#avNo').onclick=avCancel;$('#avRnd').onclick=avRandom;
@@ -3968,7 +4000,7 @@ $('#coins').parentElement.addEventListener('click',()=>{if(S.kid)say(`コイン�
 $('#berries').parentElement.addEventListener('click',()=>{if(S.kid)say(`きのみは ${S.inv.berry}こ`,true)});
 resize();requestAnimationFrame(frame);
 addEventListener('pagehide',save);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();playSave()}else playLast=Date.now()});addEventListener('pagehide',playSave);
 })();
 </script>
 
