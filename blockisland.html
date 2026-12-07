@@ -1361,14 +1361,17 @@ function pickVoice(){try{jaVoices=speechSynthesis.getVoices().filter(x=>/^ja/i.t
 if(voiceAPI){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}addEventListener('online',pickVoice);addEventListener('offline',pickVoice)}
 const voiceReady=()=>{if(!jaVoice)pickVoice();return!!jaVoice};
 /* 読み上げ：まだ話していない予約は とりけして いちばん新しい文だけ（spT）・同じ文は4秒いないに くりかえさない（force は べつ）・再試行は あとから ほかの文が きたら しない（spSeq） */
+const APP_VER='2026-12-07';
 let spT=0,spSeq=0,spLastT='',spLastAt=0;
-function speakNow(text,retry,force){if(!voiceReady())return;if(retry){if(retry!==spSeq)return}else{if(!force&&text===spLastT&&Date.now()-spLastAt<4000)return;spSeq++}
- const id=spSeq,v=jaVoice;try{clearTimeout(spT);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.voice=v;u.rate=.9;u.pitch=1.15;let started=false;u.onstart=()=>{started=true};
- u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;if(!v.localService||!started){badVoice.add(v.name);pickVoice();if(!retry&&id===spSeq&&jaVoice&&jaVoice!==v)speakNow(text,id)}};
- if(!v.localService)setTimeout(()=>{if(id===spSeq&&!started&&!speechSynthesis.speaking&&jaVoice===v&&navigator.onLine===false){badVoice.add(v.name);pickVoice();if(!retry&&jaVoice&&jaVoice!==v)speakNow(text,id)}},1500);
+function speakNow(text,retry,force){if(!voiceReady()&&retry)return;if(retry){if(retry!==spSeq)return}else{if(!force&&text===spLastT&&Date.now()-spLastAt<4000)return;spSeq++}
+ const id=spSeq,v=jaVoice;try{clearTimeout(spT);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';if(v)u.voice=v;u.rate=.9;u.pitch=1.15;let started=false;u.onstart=()=>{started=true};
+ u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;if(v&&(!v.localService||!started)){badVoice.add(v.name);pickVoice();if(!retry&&id===spSeq&&jaVoice&&jaVoice!==v)speakNow(text,id)}};
+ if(v&&!v.localService)setTimeout(()=>{if(id===spSeq&&!started&&!speechSynthesis.speaking&&jaVoice===v&&navigator.onLine===false){badVoice.add(v.name);pickVoice();if(!retry&&jaVoice&&jaVoice!==v)speakNow(text,id)}},1500);
  spT=setTimeout(()=>{if(id!==spSeq)return;spLastT=text;spLastAt=Date.now();try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){}},30)}catch(e){}}
 /* force=true：自分で おした🔊など（同じ文でも ながす）。force='tap'：設定に かかわらず ながすが、同じ文の くりかえしは しない（めあて行） */
 /* force='again'：設定は まもるが、同じ文の くりかえしを ゆるす（つりの「いまだ！」・おしい！・なぞりの ミスなど 合図） */
+/* こえの じゅんび：さいしょの タップの中で むおんの 文を いちど speak する（タブレットで こえが でないのを ふせぐ）。声が みつからないときも ja-JP の きほんの こえで よむ（speakNow の v=null） */
+if(voiceAPI){const unl=()=>{removeEventListener('pointerdown',unl,true);removeEventListener('keydown',unl,true);try{if(!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ja-JP';speechSynthesis.speak(u)}}catch(e){}pickVoice()};addEventListener('pointerdown',unl,true);addEventListener('keydown',unl,true)}
 function say(t,force){const ag=force==='again';if(ag)force=false;if(!voiceAPI||!S||!(S.voice||force)||!S.kid&&!force)return;speakNow(String(t).replace(/★(?=\s*[をがはのにでもとや])/g,'ほし').replace(/[★♥♡「」]/g,'').replace(/\n/g,'、'),false,force===true||ag)}
 
 /* learning settings & records */
@@ -1748,7 +1751,7 @@ function openMenu(){openSheet('メニュー',p=>{const L=lvl();
   seg('学びの頻度',[['many','たくさん'],['some','ときどき'],['off','なし']],S.learn,v=>{S.learn=v;renderSheet()});seg('文字の大きさ',[[0,'ふつう'],[1,'おおきい']],S.big?1:0,v=>{S.big=!!v;document.body.classList.toggle('big',S.big);save();renderSheet()});
   {pickVoice();const box=el('div',{class:'segrow'});box.append(el('span',null,'声'));
    if(jaVoices.length){const sel=el('select',{id:'voiceSel',style:'font-size:13px;padding:4px;border:2px solid var(--ink);border-radius:4px;max-width:12em'});jaVoices.forEach(v=>{const o=el('option',{value:v.name},`${v.name}${v.localService?'（オフライン可）':'（ネットが必要）'}`);if(jaVoice&&v.name===jaVoice.name)o.selected=true;sel.append(o)});sel.onchange=()=>{S.voiceName=sel.value;badVoice.delete(sel.value);pickVoice();say('こんにちは',true)};box.append(sel)}
-   box.append(el('button',{class:'btn w sm',on:()=>{badVoice.clear();pickVoice();say('こんにちは。きこえるかな？',true)}},'テスト'));par.append(box);
+   box.append(el('button',{class:'btn w sm',on:()=>{badVoice.clear();pickVoice();say('こんにちは。きこえるかな？',true)}},'テスト'));par.append(box);par.append(el('div',{class:'small','data-raw':''},'バージョン '+APP_VER+(navigator.onLine===false?'（オフライン：ネットにつないで開くと新しい版になります）':'')));
    const local=jaVoices.filter(v=>v.localService);
    if(!local.length)par.append(el('div',{class:'small',style:'color:#b23a55'},jaVoices.length?'この端末の日本語の声はネットが必要なものだけです。ネットを切ると声が出ません。Windowsは「設定 → 時刻と言語 → 言語と地域 → 日本語 → 言語のオプション → 音声」から、Macは「システム設定 → アクセシビリティ → 読み上げコンテンツ → システムの声」から日本語の声（Haruka・Kyokoなど）をダウンロードすると、オフラインでも読み上げられます。':'この端末・ブラウザでは日本語の読み上げ音声が見つかりません。'))}
   {const g2=el('div',{class:'grid2'});g2.append(el('button',{class:'btn w sm',on:()=>openHwSettings()},'しゅくだいの設定'),el('button',{class:'btn w sm',on:()=>openTransfer()},'データのひっこし'));par.append(g2)}
