@@ -429,6 +429,7 @@ body.ontitle #hud,body.ontitle #quick,body.ontitle #joy,body.ontitle #hint,body.
 @media (max-width:560px){#stat{font-size:12px;padding:5px 8px 6px;gap:2px}#stat #place,#stat #mehun,#stat #load{font-size:11px}#stat #clock{gap:5px}#hud .row .chip{padding:4px 6px}#hud .row #menuBtn{font-size:12px;padding:5px 7px}#hud{padding-inline:8px}}
 @media (max-width:400px){#hud .row #menuBtn .mtx{display:none}#hud .row #menuBtn{font-size:18px;padding:2px 10px}#stat{max-width:44vw}}
 #menuBtn .mi{margin-right:3px}
+.gpRing{position:fixed;z-index:99999;pointer-events:none;box-sizing:border-box;border:5px solid #ffd21f;border-radius:14px;box-shadow:0 0 0 3px #1f2633,0 0 14px 4px rgba(255,210,31,.8);display:none}.gpOn{transform:scale(1.05)}
 #sheet header h2{flex:1;min-width:0}
 #mm{pointer-events:auto!important;cursor:pointer}
 #goal{font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;opacity:.9;max-width:100%}#goal>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -938,11 +939,54 @@ function warpHome(){if(scene==='home')return;stopAuto();fieldPos.x=DOOR.x;fieldP
 
 /* ---------- input ---------- */
 const keys=new Set();
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();keys.add(k);if((k==='e'||k===' '||k==='enter')&&!busy()){e.preventDefault();doAction()}if(voyage&&(k==='escape'||k===' '||k==='enter')){e.preventDefault();skipVoyage();return}if(FV&&(k===' '||k==='e'||k==='enter')){e.preventDefault();if(!e.repeat)fvDown();return}if(FV&&k==='escape'){closeFV();return}if(slash&&(k==='e'||k===' '||k==='enter')){e.preventDefault();slashStroke();return}if(slash&&k==='escape'){cancelSlash();return}if(DV&&k==='escape'){endDive();return}if(BT&&k==='escape'){endBattle();return}if(chop&&(k==='e'||k===' '||k==='enter')){e.preventDefault();chopStroke();return}if(k==='escape'){closeSheet();closeCap();if(fishing)endFishing();if(chop)cancelChop();if(Q)$('#qSkip').click()}if(!busy()){if(k==='q')camS.tYaw+=.6;if(k==='r')camS.tYaw-=.6}});
+function actKey(rep){if(!busy())doAction();if(voyage){skipVoyage();return}if(FV){if(!rep)fvDown();return}if(slash){slashStroke();return}if(chop){chopStroke();return}}
+function escKey(){if(voyage){skipVoyage();return}if(FV){closeFV();return}if(slash){cancelSlash();return}if(DV){endDive();return}if(BT){endBattle();return}closeSheet();closeCap();if(fishing)endFishing();if(chop)cancelChop();if(Q)$('#qSkip').click()}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();keys.add(k);if(k==='e'||k===' '||k==='enter'){if(!busy()||voyage||FV||slash||chop)e.preventDefault();actKey(e.repeat);return}if(k==='escape'){if(voyage||FV||slash)e.preventDefault();escKey();return}if(!busy()){if(k==='q')camS.tYaw+=.6;if(k==='r')camS.tYaw-=.6}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(FV&&(k===' '||k==='e'||k==='enter'))fvUp()});
 addEventListener('blur',()=>keys.clear());
 const joy=$('#joy'),knob=$('#knob');let jv={x:0,y:0};
-function inputVec(){let x=jv.x,z=jv.y;if(keys.has('a')||keys.has('arrowleft'))x-=1;if(keys.has('d')||keys.has('arrowright'))x+=1;if(keys.has('w')||keys.has('arrowup'))z-=1;if(keys.has('s')||keys.has('arrowdown'))z+=1;const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}return{x,z,l:Math.min(1,l)}}
+let gpv={x:0,y:0};function inputVec(){let x=jv.x+gpv.x,z=jv.y+gpv.y;if(keys.has('a')||keys.has('arrowleft'))x-=1;if(keys.has('d')||keys.has('arrowright'))x+=1;if(keys.has('w')||keys.has('arrowup'))z-=1;if(keys.has('s')||keys.has('arrowdown'))z+=1;const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}return{x,z,l:Math.min(1,l)}}
+/* ---------- gamepad（コントローラー） ---------- */
+const GP={n:0,prev:[],used:false,cur:null,root:null,dir:null,dirT:0,rl:false,rr:false,ring:null};
+const GP_ROOTS=['#title','#sheet','#quiz','#cap','#fish','#bt','#cookV','#lockV','#timeV','#hwV','#busV','#stV','#avV','#sitBar','#pianoBar'];
+const GP_PREF={'#title':['#startCont:not([hidden])','#startNew'],'#sheet':['#sheetB *'],'#quiz':['#qCh *'],'#cap':['#capGo'],'#fish':['#fishGo'],'#cookV':['#ckGo'],'#hwV':['#hwShow'],'#bt':['#btCh *']};
+const GP_BACK={'#cookV':'#ckNo','#hwV':'#hwLater','#stV':'#stNo','#avV':'#avNo','#busV':'#busSkip','#timeV':'button','#sitBar':'#sitBtn','#pianoBar':'#pStand'};
+function gpRead(){let ps=null;try{ps=navigator.getGamepads?navigator.getGamepads():null}catch(e){}const r={n:0,b:[],lx:0,ly:0,rx:0};if(!ps)return r;for(const p of ps){if(!p||p.connected===false)continue;r.n++;const bs=p.buttons||[];for(let i=0;i<bs.length;i++){const x=bs[i];if(x&&(x.pressed||x.value>.5))r.b[i]=true}const ax=p.axes||[];if(Math.abs(ax[0]||0)>Math.abs(r.lx))r.lx=ax[0];if(Math.abs(ax[1]||0)>Math.abs(r.ly))r.ly=ax[1];if(p.mapping==='standard'&&Math.abs(ax[2]||0)>Math.abs(r.rx))r.rx=ax[2]}return r}
+function gpCount(){try{return[...(navigator.getGamepads?navigator.getGamepads():[])].filter(p=>p&&p.connected!==false).length}catch(e){return 0}}
+function gpVis(e){if(!e||!e.isConnected||e.disabled)return false;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const c=getComputedStyle(e);return c.visibility!=='hidden'&&c.pointerEvents!=='none'}
+function gpTop(){let best=null,bz=-1;GP_ROOTS.forEach(q=>{const e=$(q);if(!e||e.hidden)return;if(e.id==='sitBar'||e.id==='pianoBar'){if(!SIT)return}const z=parseInt(getComputedStyle(e).zIndex)||0;if(z>=bz){bz=z;best=e}});return best}
+function gpCands(root){const out=[];root.querySelectorAll('*').forEach(e=>{if(e.id==='gpRing')return;if(e.matches('button,[role=tab],[role=button],input[type=checkbox]')||e.onclick){if(gpVis(e))out.push(e)}});return out}
+function gpSet(e){if(GP.cur&&GP.cur!==e)GP.cur.classList.remove('gpOn');GP.cur=e;if(e){e.classList.add('gpOn');try{e.scrollIntoView({block:'nearest',inline:'nearest'})}catch(x){}}}
+function gpPlace(root,keep){const c=gpCands(root);let e=null;if(keep){const k=keep.cls+'|'+keep.txt;e=c.find(x=>(x.className+'').replace(/\bgpOn\b/,'').trim()+'|'+x.textContent===k)||null}if(!e)for(const q of (GP_PREF['#'+root.id]||[])){e=c.find(x=>x.matches(q));if(e)break}gpSet(e||c[0]||null)}
+function gpMove(root,d){const c=gpCands(root);if(!GP.cur||!c.includes(GP.cur)){gpPlace(root);return}const a=GP.cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;c.forEach(e=>{if(e===GP.cur)return;const r=e.getBoundingClientRect(),vx=r.left+r.width/2-ax,vy=r.top+r.height/2-ay;const al=d==='r'?vx:d==='l'?-vx:d==='d'?vy:-vy,pp=Math.abs(d==='r'||d==='l'?vy:vx);if(al<=1)return;const sc=al+2.5*pp;if(sc<bs){bs=sc;best=e}});if(best)gpSet(best)}
+function gpBack(top){if(top.id==='sheet'){sheetBack();return}if(top.id==='quiz'||top.id==='cap'||top.id==='fish'||top.id==='bt'){escKey();return}const q=GP_BACK['#'+top.id];if(q){const b=top.querySelector(q);if(b&&!b.disabled)b.click()}}
+function gpPoll(now){const r=gpRead();GP.n=r.n;const pr=GP.prev;if(!r.n){if(pr[0]&&FV)fvUp();GP.prev=[];gpv.x=gpv.y=0;gpRing(null);return}
+ const b=r.b,dn=i=>b[i]&&!pr[i],up=i=>!b[i]&&pr[i];GP.prev=b;
+ let dx=(b[15]?1:0)-(b[14]?1:0)+(Math.abs(r.lx)>.25?r.lx:0),dy=(b[13]?1:0)-(b[12]?1:0)+(Math.abs(r.ly)>.25?r.ly:0);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
+ if(l>0||b.some(Boolean)||Math.abs(r.rx)>.5)GP.used=true;
+ if(up(0)&&FV)fvUp();
+ if(WRT||GYM){gpv.x=gpv.y=0;gpRing(null);if(dn(1)){if(WRT)wrEnd();else gymEnd(false)}return}
+ const top=gpTop();
+ if(top){gpv.x=gpv.y=0;
+  if(GP.root!==top){GP.root=top;GP.cur&&GP.cur.classList.remove('gpOn');GP.cur=null}
+  if(!gpVis(GP.cur)||!top.contains(GP.cur)){const k=GP.cur&&top.id==='sheet'&&!GP.cur.isConnected?GP.keep:null;gpPlace(top,k)}
+  if(GP.cur)GP.keep={cls:(GP.cur.className+'').replace(/\bgpOn\b/,'').trim(),txt:GP.cur.textContent};
+  let d=null;if(l>=.5)d=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');
+  if(d&&(d!==GP.dir||now>=GP.dirT)){GP.dirT=now+250;gpMove(top,d)}GP.dir=d;
+  if(dn(0)&&GP.cur&&gpVis(GP.cur)){const c=GP.cur;GP.keep={cls:(c.className+'').replace(/\bgpOn\b/,'').trim(),txt:c.textContent};c.click()}
+  else if(dn(1))gpBack(top);
+  gpRing(GP.used?GP.cur:null);return}
+ GP.root=null;gpRing(null);if(GP.cur){GP.cur.classList.remove('gpOn');GP.cur=null}
+ if(busy()){gpv.x=gpv.y=0;if(dn(0))actKey(false);else if(dn(1))escKey();return}
+ if(!running){gpv.x=gpv.y=0;return}
+ gpv.x=dx;gpv.y=dy;
+ if(dn(0))actKey(false);else if(dn(1))escKey();
+ if(dn(4))$('#qL').click();if(dn(5))$('#qR').click();
+ if(r.rx<-.6&&!GP.rl){GP.rl=true;$('#qL').click()}else if(r.rx>.6&&!GP.rr){GP.rr=true;$('#qR').click()}if(Math.abs(r.rx)<.3){GP.rl=GP.rr=false}
+ if(dn(9)||dn(3))$('#menuBtn').click()}
+function gpRing(e){let g=GP.ring;if(!e||!gpVis(e)){if(g)g.style.display='none';return}if(!g){g=GP.ring=document.createElement('div');g.id='gpRing';g.className='gpRing';document.body.appendChild(g)}const r=e.getBoundingClientRect();g.style.cssText=`display:block;left:${r.left-5}px;top:${r.top-5}px;width:${r.width+10}px;height:${r.height+10}px`}
+addEventListener('pointerdown',()=>{GP.used=false;gpRing(null);if(GP.cur){GP.cur.classList.remove('gpOn')}},true);
+addEventListener('gamepadconnected',()=>{toast('🎮 コントローラーが つながったよ')});
 
 /* ---------- movement ---------- */
 function canWalk(fx,fz,tx,tz){const t=tileAt(tx,tz);if(t<0||isWater(bi[t])||blk[t])return false;const f=tileAt(fx,fz);return f<0||hg[t]-hg[f]<=1}
@@ -1361,7 +1405,7 @@ function pickVoice(){try{jaVoices=speechSynthesis.getVoices().filter(x=>/^ja/i.t
 if(voiceAPI){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}addEventListener('online',pickVoice);addEventListener('offline',pickVoice)}
 const voiceReady=()=>{if(!jaVoice)pickVoice();return!!jaVoice};
 /* 読み上げ：まだ話していない予約は とりけして いちばん新しい文だけ（spT）・同じ文は4秒いないに くりかえさない（force は べつ）・再試行は あとから ほかの文が きたら しない（spSeq） */
-const APP_VER='2026-12-07';
+const APP_VER='2026-12-13';
 let spT=0,spSeq=0,spLastT='',spLastAt=0;
 function speakNow(text,retry,force){if(!voiceReady()&&retry)return;if(retry){if(retry!==spSeq)return}else{if(!force&&text===spLastT&&Date.now()-spLastAt<4000)return;spSeq++}
  const id=spSeq,v=jaVoice;try{clearTimeout(spT);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';if(v)u.voice=v;u.rate=.9;u.pitch=1.15;let started=false;u.onstart=()=>{started=true};
@@ -1751,7 +1795,7 @@ function openMenu(){openSheet('メニュー',p=>{const L=lvl();
   seg('学びの頻度',[['many','たくさん'],['some','ときどき'],['off','なし']],S.learn,v=>{S.learn=v;renderSheet()});seg('文字の大きさ',[[0,'ふつう'],[1,'おおきい']],S.big?1:0,v=>{S.big=!!v;document.body.classList.toggle('big',S.big);save();renderSheet()});
   {pickVoice();const box=el('div',{class:'segrow'});box.append(el('span',null,'声'));
    if(jaVoices.length){const sel=el('select',{id:'voiceSel',style:'font-size:13px;padding:4px;border:2px solid var(--ink);border-radius:4px;max-width:12em'});jaVoices.forEach(v=>{const o=el('option',{value:v.name},`${v.name}${v.localService?'（オフライン可）':'（ネットが必要）'}`);if(jaVoice&&v.name===jaVoice.name)o.selected=true;sel.append(o)});sel.onchange=()=>{S.voiceName=sel.value;badVoice.delete(sel.value);pickVoice();say('こんにちは',true)};box.append(sel)}
-   box.append(el('button',{class:'btn w sm',on:()=>{badVoice.clear();pickVoice();say('こんにちは。きこえるかな？',true)}},'テスト'));par.append(box);par.append(el('div',{class:'small','data-raw':''},'バージョン '+APP_VER+(navigator.onLine===false?'（オフライン：ネットにつないで開くと新しい版になります）':'')));
+   box.append(el('button',{class:'btn w sm',on:()=>{badVoice.clear();pickVoice();say('こんにちは。きこえるかな？',true)}},'テスト'));par.append(box);{const gb=el('div',{class:'segrow'});gb.append(el('span',null,'🎮 コントローラー'),el('b',{id:'gpState'},gpCount()>0?'つながっています':'つながっていません'));par.append(gb);par.append(el('div',{class:'small','data-raw':''},'A しらべる・きめる ／ B もどる ／ スタート メニュー ／ LB・RB カメラ'))}par.append(el('div',{class:'small','data-raw':''},'バージョン '+APP_VER+(navigator.onLine===false?'（オフライン：ネットにつないで開くと新しい版になります）':'')));
    const local=jaVoices.filter(v=>v.localService);
    if(!local.length)par.append(el('div',{class:'small',style:'color:#b23a55'},jaVoices.length?'この端末の日本語の声はネットが必要なものだけです。ネットを切ると声が出ません。Windowsは「設定 → 時刻と言語 → 言語と地域 → 日本語 → 言語のオプション → 音声」から、Macは「システム設定 → アクセシビリティ → 読み上げコンテンツ → システムの声」から日本語の声（Haruka・Kyokoなど）をダウンロードすると、オフラインでも読み上げられます。':'この端末・ブラウザでは日本語の読み上げ音声が見つかりません。'))}
   {const g2=el('div',{class:'grid2'});g2.append(el('button',{class:'btn w sm',on:()=>openHwSettings()},'しゅくだいの設定'),el('button',{class:'btn w sm',on:()=>openTransfer()},'データのひっこし'));par.append(g2)}
@@ -3053,7 +3097,7 @@ function pianoDemo(){PSEQ=null;pMsg('ど れ み ふぁ そ ら し ど');KEYS.f
 function pianoCopy(){const len=Math.min(5,2+Math.floor(S.edu.stamps/15)),seq=Array.from({length:len},()=>ri(0,6));PSEQ=null;pMsg('よく きいてね…');
  seq.forEach((k,i)=>setTimeout(()=>{if(SIT&&SIT.piano)pianoKey(k,true)},500+i*620));setTimeout(()=>{if(SIT&&SIT.piano){PSEQ={seq,pos:0};pMsg(`おなじ じゅんばんで ${len}かい ひいてね`)}},700+len*620)}
 function pianoStand(){if(SIT&&SIT.yaw0!=null)camS.tYaw=SIT.yaw0;if(pBench){home.remove(pBench);pBench=null}$('#pianoBar').hidden=true;PSEQ=null;camS.tDist=CAM_DEF.home;standUp()}
-{const kb=$('#pkeys');KEYS.forEach(([n,f,c],i)=>{const b=el('button',{style:`--k:${c}`},n);b.addEventListener('pointerdown',e=>{e.preventDefault();pianoKey(i)});kb.append(b)})}
+{const kb=$('#pkeys');KEYS.forEach(([n,f,c],i)=>{const b=el('button',{style:`--k:${c}`},n);b.addEventListener('pointerdown',e=>{e.preventDefault();pianoKey(i)});b.addEventListener('click',e=>{if(!e.detail)pianoKey(i)});kb.append(b)})}
 
 /* ---------- new friends made from the family's own toys and drawings ---------- */
 SPECIES.push(
@@ -3230,7 +3274,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 addEventListener('resize',resize);
 let last=performance.now(),T=0,hudT=0,running=false,lblT=0,lblPend='';const lblSaid={};
 function frame(now){
- requestAnimationFrame(frame);uiTick();
+ requestAnimationFrame(frame);uiTick();gpPoll(now);
  const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  if(running&&voyage){tickVoyage(dt,T);updateDay(dt);sim(dt);updateBits(dt);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('#toast').style.opacity=0}renderer.render(field,cam);return}
  if(running){
