@@ -1272,7 +1272,7 @@ function interactables(){const L=[],add=(kind,x,z,r,label,ref,yo)=>L.push({kind,
   {const ws=waterSpot();if(ws&&!seaSpot())add('fish',ws.x,ws.z,1.6,'つりを する',ws,.9)}
   wild.forEach(w=>{if(w.alive)add('wild',w.x,w.z,1.9,SPECIES[w.sp].name+'と\nなかよくなる',w,1.75)});
   if(buddyObj)add('buddy',buddyObj.x,buddyObj.z,1.3,buddyObj.m.name+'と\nふれあう',buddyObj.m,1.75);xInter(add);tInter(add);
- }else if(scene==='area'){areaInter(add)}else if(FLOOR===3){floor3Inter(add)}else if(FLOOR===2){floor2Inter(add)}else{xHomeInter(add);
+ }else if(scene==='area'){areaInter(add)}else if(FLOOR===4){floor4Inter(add)}else if(FLOOR===3){floor3Inter(add)}else if(FLOOR===2){floor2Inter(add)}else{xHomeInter(add);
   if(S.level>=4)add('stairs',STAIR1.x,STAIR1.z,1.3,'2かいへ',null,1.6);add('exit',EXIT.x,EXIT.z,1.3,'外へ出かける',null,2.2);add('kitchen',KITCH.x,KITCH.z-.5,1.7,'料理をする',null,2);
   S.pots.forEach((p,k)=>{const o=potObjs[k];if(!o)return;const lab=!p.seed?'たねをまく':p.g>=100?'しゅうかくする':'水をやる';add('pot',o.x,o.z,1.5,lab,k,1.6)});
   S.dirt.forEach((d,k)=>add('dirt',d.x,d.z,1.15,'そうじする',k,.8));
@@ -1291,7 +1291,7 @@ function doAction(){
   case'ar':areaAct(n.ref);break;
   case'farmbook':openFarmBook();break;
   case'stairs':goFloor(2);break;
-  case'up3':case'down2':case'f3clock':case'f3color':case'f3shape':case'f3hammock':case'down':case'f2desk':case'f2books':case'f2scope':case'f2bed':case'f2toys':f2Action(n.kind);break;
+  case'up4':case'down3':case'f4sky':case'f4chest':case'f4cushion':case'f4window':case'up3':case'down2':case'f3clock':case'f3color':case'f3shape':case'f3hammock':case'down':case'f2desk':case'f2books':case'f2scope':case'f2bed':case'f2toys':f2Action(n.kind);break;
   case'exit':exitHome();break;
   case'shop':openShop();break;
   case'store':openStore();break;
@@ -1428,7 +1428,7 @@ function pickVoice(){try{jaVoices=speechSynthesis.getVoices().filter(x=>/^ja/i.t
 if(voiceAPI){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}addEventListener('online',pickVoice);addEventListener('offline',pickVoice)}
 const voiceReady=()=>{if(!jaVoice)pickVoice();return!!jaVoice};
 /* 読み上げ：まだ話していない予約は とりけして いちばん新しい文だけ（spT）・同じ文は4秒いないに くりかえさない（force は べつ）・再試行は あとから ほかの文が きたら しない（spSeq） */
-const APP_VER='2026-12-19b';
+const APP_VER='2026-12-19c';
 let spT=0,spSeq=0,spLastT='',spLastAt=0,spInfo={st:'',err:''};
 function speakNow(text,retry,force){if(!voiceReady()&&retry)return;if(retry){if(retry!==spSeq)return}else{if(!force&&text===spLastT&&Date.now()-spLastAt<4000)return;spSeq++}
  const id=spSeq,v=jaVoice;try{clearTimeout(spT);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';if(v)u.voice=v;u.rate=.9;u.pitch=1.15;let started=false;spInfo={st:'wait',err:'',v:v?v.name:''};u.onstart=()=>{started=true;spInfo.st='start'};u.onend=()=>{if(spInfo.st==='start')spInfo.st='end'};
@@ -1858,7 +1858,7 @@ const HELP=[['ぼうけん','しまを あるくと、そうげん・はなば�
  ['いすで ごはん','おうちに いすを おいて、いすの まえで ボタンを おすと すわれるよ。じぶんの ごはんを たべるときは いすに すわって「いただきます」。テーブルが まえに あると おさらが テーブルに のるよ。キャンプでは たきびの まるたに すわって たべるよ。'],
  ['ピアノ','おうちの ピアノの まえで「ピアノを ひく」。すわって けんばんを おすと おとが なるよ。「まねっこ」で おなじ じゅんばんに ひいてみよう。「ほんものの ピアノ」を おすと、おうちの ピアノを ひいて おうちの ひとに きかせる じかんに なるよ。きいてもらうと がんばりメダルが もらえるよ。'],
  ['あたらしい なかま','うみべの ココぼうず、みなとの ヘルメットくん、はなばたけの オリハート、やまの おかの ヒコリン。おうちに ある おもちゃや おえかきから うまれた なかまだよ。'],
- ['2かい・3かい','いちばん おおきい おうちには 2かいと 3かいが あるよ。3かいは やねうらの あそびべや。とけい・いろ・かたちの クイズと ハンモックが あるよ。かいだんの まえで「2かいへ」。こどもべやには べんきょうづくえ・えほんだな・ぼうえんきょう・おおきな ベッド・おもちゃばこが あるよ。'],
+ ['2かい・3かい・4かい','いちばん おおきい おうちには 2かいと 3かいと 4かいが あるよ。4かいは ひみつの やねうらべや。3かいの すみの はしごで のぼると、てんまどの ほし・たからばこ・ふかふかクッション・まるい まどが あるよ。3かいは やねうらの あそびべや。とけい・いろ・かたちの クイズと ハンモックが あるよ。かいだんの まえで「2かいへ」。こどもべやには べんきょうづくえ・えほんだな・ぼうえんきょう・おおきな ベッド・おもちゃばこが あるよ。'],
  ['ぞうちく','おうちが いっぱいに なったら、おみせの だいくさんで ぞうちく しよう。']];
 function openHelp(){openSheet('あそびかた',p=>{const cur=TAB.help||0;const tg=el('div',{class:'tags'});HELP.forEach(([t],i)=>{const b=el('button',{class:'tag'+(i===cur?' on':'')},t);b.onclick=()=>{TAB.help=i;renderSheet();if(S.kid)say(HELP[i][1])};tg.append(b)});p.append(tg);
  const d=el('div',{class:'helpbox'});d.append(el('div',{class:'n'},HELP[cur][0]),el('div',null,HELP[cur][1]));d.onclick=()=>say(HELP[cur][1],true);p.append(d)})}
@@ -3080,7 +3080,7 @@ function sitDown(seat,meal){closeSheet();stopAuto();const sc=scene==='field'?fie
  const bar=$('#sitBar');bar.hidden=false;$('#sitBtn').hidden=!!meal;$('#sitBtn').textContent=seat.kind==='bath'?'でる':'たつ';$('#sitMsg').textContent=meal?'いただきます！':`${seat.kind==='log'?'まるたに':seat.kind==='sofa'?'ソファに':'いすに'} すわったよ`;kidText(bar);say(meal?'いただきます！':$('#sitMsg').textContent,true)}
 function sitTick(dt,T){const s=SIT;if(!s)return;if(s.piano){pianoTick(dt,T);return}s.t+=dt;const P=player,g=P.g,st=s.seat;
  if(st.kind==='bath'){if(s.bg){g.rotation.y=st.face;facing=st.face;bathTick(s,T)}return}
- if(st.kind==='hammock'){const sw=Math.sin(T*1.6)*.08;g.rotation.order='YXZ';g.rotation.set(-Math.PI/2+sw*.5,Math.PI/2,0);g.position.set(st.x+.55,st.y+.42+Math.abs(sw)*.3,st.z+sw*.35);P.legL.rotation.x=P.legR.rotation.x=0;P.armL.rotation.x=P.armR.rotation.x=0;P.armL.rotation.z=-.12;P.armR.rotation.z=.12;return}
+ if(st.kind==='hammock'||st.kind==='cushion'){const sw=st.kind==='cushion'?0:Math.sin(T*1.6)*.08;g.rotation.order='YXZ';g.rotation.set(-Math.PI/2+sw*.5,Math.PI/2,0);g.position.set(st.x+.55,st.y+.42+Math.abs(sw)*.3,st.z+sw*.35);P.legL.rotation.x=P.legR.rotation.x=0;P.armL.rotation.x=P.armR.rotation.x=0;P.armL.rotation.z=-.12;P.armR.rotation.z=.12;return}
  const gy=scene==='field'?(hg[tileAt(st.x,st.z)]||1)-1+st.y:st.y;g.position.set(st.x,gy,st.z);g.rotation.y=st.face;facing=st.face;
  P.legL.rotation.x=P.legR.rotation.x=-1.45;P.armL.rotation.x=-.5;P.armR.rotation.x=-.5;
  if(s.phase==='start'&&s.t>1.2){s.phase='eat';s.t=0}
@@ -3189,12 +3189,12 @@ function customModel(kind,c){
 let FLOOR=1,home2=null,iblk1=null,iblk2=null,h2Hemi=null,h2Sun=null,h2Light=null;
 const STAIR1={x:1.45,z:4.6},STAIR2={x:1.45,z:3.4};
 const F2={desk:{x:4,z:1.45},books:{x:7,z:1.3},scope:{x:10,z:1.5},bed:{x:11.4,z:1.6},toys:{x:9,z:8.6}};
-function H(){if(scene==='area'&&AREA)return AREA.sc;return FLOOR===3&&home3?home3:FLOOR===2&&home2?home2:home}
+function H(){if(scene==='area'&&AREA)return AREA.sc;return FLOOR===4&&home4?home4:FLOOR===3&&home3?home3:FLOOR===2&&home2?home2:home}
 function buildStairs1(){if(S.level<4)return;const g=new THREE.Group();
  for(let k=0;k<6;k++){const h=.3*(k+1);bx(.92,h,.5,k%2?0xc98b52:0xb8834e,.48,h/2,4.75-k*.5,g);bx(.92,.04,.5,0xe0b77f,.48,h+.02,4.75-k*.5,g)}
  for(let k=0;k<4;k++)bx(.06,.9,.06,0xffffff,.98,.3*(k*1.5+1)+.45,4.75-k*.75,g);const r=bx(.06,.06,2.6,0xffffff,.98,1.5,3.6,g);r.rotation.x=-.62;
  home.add(g);[2,3,4].forEach(z=>iblk[z*IW]=1)}
-function build2F(){home2=null;home3=null;if(S.level<4)return;const L=lvl();home2=new THREE.Scene();home2.background=new THREE.Color(0x2f3a4c);
+function build2F(){home2=null;home3=null;home4=null;if(S.level<4)return;const L=lvl();home2=new THREE.Scene();home2.background=new THREE.Color(0x2f3a4c);
  h2Hemi=new THREE.HemisphereLight(0xffffff,0x8a7a6a,.85);h2Sun=new THREE.DirectionalLight(0xfff4e0,.6);h2Sun.position.set(6,12,9);home2.add(h2Hemi,h2Sun);
  iblk2=new Uint8Array(IW*ID);
  const fm=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:0xffffff}),IW*ID),o=new THREE.Object3D(),c=new THREE.Color();
@@ -3228,18 +3228,18 @@ function build2F(){home2=null;home3=null;if(S.level<4)return;const L=lvl();home2
  bx(.12,1.5,.12,0x5a3b25,.5,.75,ID-.6,home2);const lm=new THREE.MeshLambertMaterial({color:0xfff1c4});lampMats.push(lm);const sh=new THREE.Mesh(BOX,lm);sh.scale.set(.5,.4,.5);sh.position.set(.5,1.6,ID-.6);home2.add(sh);iblk2[(ID-1)*IW]=1;
  bx(.5,.45,.5,0xc0703f,IW-.6,.22,ID-.6,home2);bx(.4,.5,.4,0x5aae4c,IW-.6,.7,ID-.6,home2);iblk2[(ID-1)*IW+IW-1]=1;
  h2Light=new THREE.PointLight(0xffd9a0,0,Math.max(IW,ID)*1.6);h2Light.position.set(IW/2,2.6,ID/2);home2.add(h2Light);
- stairsUp2F();build3F();
- if(FLOOR===2){home2.add(player.g);iblk1=iblk;iblk=iblk2}else if(FLOOR===3&&home3){home3.add(player.g);iblk1=iblk;iblk=iblk3}}
-function goFloor(n){if(n===FLOOR)return;if((n===2&&!home2)||(n===3&&!home3))return;stopAuto();closeSheet();const prev=FLOOR;H().remove(player.g);
- if(prev===1)iblk1=iblk;iblk=n===1?(iblk1||iblk):n===2?iblk2:iblk3;FLOOR=n;H().add(player.g);
- const p=n===1?STAIR1:n===2?(prev===3?STAIR2UP:STAIR2):STAIR3;homePos.x=p.x+(n===1||(n===2&&prev===1)?.2:-.2);homePos.z=p.z;player.g.position.set(homePos.x,0,homePos.z);facing=n>prev?Math.PI/2:-Math.PI/2;snapCam();
+ stairsUp2F();build3F();build4F();
+ if(FLOOR===2){home2.add(player.g);iblk1=iblk;iblk=iblk2}else if(FLOOR===3&&home3){home3.add(player.g);iblk1=iblk;iblk=iblk3}else if(FLOOR===4&&home4){home4.add(player.g);iblk1=iblk;iblk=iblk4}}
+function goFloor(n){if(n===FLOOR)return;if((n===2&&!home2)||(n===3&&!home3)||(n===4&&!home4))return;stopAuto();closeSheet();const prev=FLOOR;H().remove(player.g);
+ if(prev===1)iblk1=iblk;iblk=n===1?(iblk1||iblk):n===2?iblk2:n===3?iblk3:iblk4;FLOOR=n;H().add(player.g);
+ const p=n===1?STAIR1:n===2?(prev===3?STAIR2UP:STAIR2):n===3?(prev===4?STAIR3UP:STAIR3):STAIR4;homePos.x=p.x+(n===1||(n===2&&prev===1)?.2:-.2);homePos.z=p.z;player.g.position.set(homePos.x,0,homePos.z);facing=n>prev?Math.PI/2:-Math.PI/2;snapCam();
  const up=n>prev;[392,440,494].forEach((f,i)=>setTimeout(()=>tone(up?f:f*.75,.18),i*120));
- const msg=n===1?'1かいに おりたよ':n===2?(up?'2かいに あがったよ！ こどもべやだね':'2かいに おりたよ'):'3かいに あがったよ！ やねうらの あそびべやだね';toast(msg);say(up?`とんとんとん。${n}かいに ついた！`:`${n}かいに おりたよ`,true)}
+ const msg=n===1?'1かいに おりたよ':n===2?(up?'2かいに あがったよ！ こどもべやだね':'2かいに おりたよ'):n===3?(up?'3かいに あがったよ！ やねうらの あそびべやだね':'3かいに おりたよ'):'4かいに あがったよ！ ひみつの やねうらべやだ';toast(msg);say(n===4?'やねうらべやに ついたよ！ ひみつきち みたい':up?`とんとんとん。${n}かいに ついた！`:`${n}かいに おりたよ`,true)}
 function resetFloor(){if(FLOOR>1){H().remove(player.g);if(iblk1)iblk=iblk1;FLOOR=1}}
 function floor2Inter(add){add('down',STAIR2.x,STAIR2.z,1.3,'1かいへ',null,1.2);add('up3',STAIR2UP.x,STAIR2UP.z,1.3,'3かいへ',null,1.6);add('f2desk',F2.desk.x,F2.desk.z,1.3,'べんきょう づくえ',null,1.2);add('f2books',F2.books.x,F2.books.z,1.3,'えほんだな',null,1.5);
  add('f2scope',F2.scope.x,F2.scope.z,1.3,'ぼうえんきょう',null,1.4);add('f2bed',F2.bed.x-.6,F2.bed.z+1.4,1.4,sleepy()?'ベッドで ねる':'ベッド',null,1);add('f2toys',F2.toys.x,F2.toys.z,1.3,'おもちゃばこ',null,1)}
 function f2Action(k){
- if(k==='up3')goFloor(3);else if(k.startsWith('f3')||k==='down2')f3Action(k);else
+ if(k==='up3')goFloor(3);else if(k.startsWith('f3')||k==='down2'||k==='up4')f3Action(k);else if(k.startsWith('f4')||k==='down3')f4Action(k);else
  if(k==='down')goFloor(1);
  else if(k==='f2desk')openHwBook();
  else if(k==='f2books'){const pool=SPECIES.map((s,i)=>i).filter(i=>S.caught[i]);const sp=pool.length?pool[ri(0,pool.length-1)]:ri(0,SPECIES.length-1);toast('えほんを ひらいたよ。なんて かいてあるかな？');quizRead(sp).then(()=>{toast('えほんを よんだ！ もじが よめると たのしいね');stamp()})}
@@ -3266,6 +3266,8 @@ function build3F(){home3=null;if(S.level<4)return;if(!S.edu.clock)S.edu.clock=[0
  // stair hole down + railing
  bx(.95,.04,2.9,0x3a2a1a,13.5,.01,5.5,home3);for(let k=0;k<3;k++)bx(.92,.06,.4,0xb8834e,13.5,-.05-k*.25,4.4+k*.5,home3);
  for(let z=4;z<=7;z+=.75)bx(.06,.8,.06,0xffffff,13,.4,z,home3);bx(.06,.06,3,0xffffff,13,.8,5.5,home3);bx(1,.06,.06,0xffffff,13.5,.8,7,home3);[4,5,6].forEach(z=>iblk3[z*IW+13]=1);
+ // ladder up to the 4th floor (only when a 4th floor exists)
+ if(S.level>=4){for(const x of[12.2,12.9])bx(.07,2.3,.07,0xb8834e,x,1.15,.3,home3);for(let k=0;k<7;k++)bx(.7,.05,.06,0xe0b77f,12.55,.3+k*.32,.3,home3);iblk3[12]=1}
  // big wall clock
  {const cg=new THREE.Group();cg.position.set(3,1.45,.04);bx(1,1,.06,0xffffff,0,0,0,cg);bx(1.1,1.1,.04,0xde5f7c,0,0,-.02,cg);for(let h=0;h<12;h++){const a=h/12*Math.PI*2;bx(.06,.06,.02,0x24232c,Math.sin(a)*.4,Math.cos(a)*.4,.04,cg)}
   const hh=bx(.05,.26,.02,0x24232c,0,.13,.05,cg),mm=bx(.04,.38,.02,0x3f7fbf,0,.19,.06,cg);home3.add(cg);home3.userData.clock={hh,mm}}
@@ -3286,7 +3288,7 @@ function build3F(){home3=null;if(S.level<4)return;if(!S.edu.clock)S.edu.clock=[0
  const lm=new THREE.MeshLambertMaterial({color:0xfff1c4});lampMats.push(lm);bx(.12,1.3,.12,0x5a3b25,.5,.65,ID-.6,home3);const sh=new THREE.Mesh(BOX,lm);sh.scale.set(.45,.45,.45);sh.position.set(.5,1.45,ID-.6);sh.rotation.y=.6;home3.add(sh);iblk3[(ID-1)*IW]=1;
  h3Light=new THREE.PointLight(0xffd9a0,0,Math.max(IW,ID)*1.6);h3Light.position.set(IW/2,2.2,ID/2);home3.add(h3Light)}
 function floor3Inter(add){add('down2',STAIR3.x,STAIR3.z,1.3,'2かいへ',null,1.2);add('f3clock',F3.clock.x,F3.clock.z,1.3,'とけい',null,2);add('f3color',F3.color.x,F3.color.z,1.3,'いろの パレット',null,1.6);
- add('f3shape',F3.shape.x,F3.shape.z,1.3,'かたちの つみき',null,1.2);add('f3hammock',F3.hammock.x,F3.hammock.z-1.2,1.4,'ハンモック',null,1.2)}
+ add('f3shape',F3.shape.x,F3.shape.z,1.3,'かたちの つみき',null,1.2);add('f3hammock',F3.hammock.x,F3.hammock.z-1.2,1.4,'ハンモック',null,1.2);if(home4)add('up4',STAIR3UP.x,STAIR3UP.z,1.3,'4かいへ',null,1.6)}
 const COLORS3=[['あか','#e0435a'],['あお','#3f7fbf'],['きいろ','#f2c14e'],['みどり','#3f9a4e'],['ピンク','#f28fb0'],['オレンジ','#ff8a3d'],['むらさき','#9b6ad8'],['ちゃいろ','#8a5a34'],['しろ','#ffffff'],['くろ','#24232c']];
 const SHAPES3={まる:'<circle cx="50" cy="50" r="38"/>',さんかく:'<polygon points="50,10 92,88 8,88"/>',しかく:'<rect x="14" y="14" width="72" height="72"/>',ほし:'<polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38"/>',ハート:'<path d="M50 88 L12 50 A20 20 0 0 1 50 22 A20 20 0 0 1 88 50 Z"/>',ひしがた:'<polygon points="50,6 90,50 50,94 10,50"/>'};
 function clockSvg(h,m){const a=(h%12+m/60)/12*Math.PI*2,b=m/60*Math.PI*2;let t='';for(let i=1;i<=12;i++){const q=i/12*Math.PI*2;t+=`<text x="${60+Math.sin(q)*42}" y="${65-Math.cos(q)*42}" font-size="12" text-anchor="middle" font-weight="700">${i}</text>`}
@@ -3294,6 +3296,7 @@ function clockSvg(h,m){const a=(h%12+m/60)/12*Math.PI*2,b=m/60*Math.PI*2;let t='
 const timeName=(h,m)=>`${h}じ${m?'はん':''}`;
 function f3Action(k){
  if(k==='down2')goFloor(2);
+ else if(k==='up4')goFloor(4);
  else if(k==='f3clock'){const half=lvOf('clock')>=2,h=ri(1,12),m=half&&Math.random()<.5?30:0,ans=timeName(h,m),opts=new Set([ans]);while(opts.size<3){const h2=ri(1,12),m2=half&&Math.random()<.5?30:0;opts.add(timeName(h2,m2))}
   runQuiz('clock','なんじ かな？','とけいを みてね。なんじ かな？',st=>{st.innerHTML=clockSvg(h,m)+'<div class="qtip">みじかい はりが 「じ」、ながい はりが 「ふん」だよ</div>'},ans,shuffle([...opts]),null,()=>`せいかい！ ${ans}だね`).then(ok=>{if(ok)toast('とけいが よめたね！')})}
  else if(k==='f3color'){const pool=shuffle(COLORS3.slice()),[ans,col]=pool[0],opts=shuffle(pool.slice(0,3).map(x=>x[0]));
@@ -3304,6 +3307,64 @@ function f3Action(k){
 function update3F(T){if(!home3||!hHemi)return;h3Hemi.intensity=hHemi.intensity;h3Hemi.color.copy(hHemi.color);h3Sun.intensity=hSun.intensity;if(hLight)h3Light.intensity=hLight.intensity;home3.background.copy(home.background);
  const ck=home3.userData.clock;if(ck){const t=S.time,h=(t/60)%12,mi=t%60;ck.hh.rotation.z=-h/12*Math.PI*2;ck.hh.position.set(Math.sin(h/12*Math.PI*2)*.13,Math.cos(h/12*Math.PI*2)*.13,.05);ck.mm.rotation.z=-mi/60*Math.PI*2;ck.mm.position.set(Math.sin(mi/60*Math.PI*2)*.19,Math.cos(mi/60*Math.PI*2)*.19,.06)}
  const hm=home3.userData.hammock;if(hm)hm.rotation.x=SIT&&SIT.seat.kind==='hammock'?Math.sin(T*1.6)*.08:0}
+
+/* ---------- fourth floor (secret attic room: skylight, treasure chest, cushion, round window) ---------- */
+let home4=null,iblk4=null,h4Hemi=null,h4Sun=null,h4Light=null;
+const STAIR3UP={x:12.3,z:1.8},STAIR4={x:12.3,z:1.8};
+const F4={sky:{x:7,z:5.2},chest:{x:10.5,z:1.3},cushion:{x:3.2,z:7.5},window:{x:5,z:.9}};
+const ATTIC_EAVE=1.1,ATTIC_RIDGE=3.3,attOpen=()=>S.attic&&S.attic.day===dayKey();
+function build4F(){home4=null;if(S.level<4)return;home4=new THREE.Scene();home4.background=new THREE.Color(0x2f3a4c);
+ h4Hemi=new THREE.HemisphereLight(0xffffff,0x8a7a6a,.85);h4Sun=new THREE.DirectionalLight(0xfff4e0,.6);h4Sun.position.set(6,12,9);home4.add(h4Hemi,h4Sun);iblk4=new Uint8Array(IW*ID);
+ const fm=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:0xffffff}),IW*ID),o=new THREE.Object3D(),c=new THREE.Color();
+ for(let z=0;z<ID;z++)for(let x=0;x<IW;x++){o.position.set(x+.5,-.1,z+.5);o.scale.set(.98,.2,.98);o.updateMatrix();fm.setMatrixAt(z*IW+x,o.matrix);c.setHex((x+z)%2?0xc9a77c:0xd6b88e).multiplyScalar(.96+hash(x+3,z)*.08);if(x===0||x===IW-1)c.multiplyScalar(.7);fm.setColorAt(z*IW+x,c)}home4.add(fm);
+ const G=new THREE.Group();home4.add(G);
+ // gable wall (north): a stepped triangle, low at both sides, high in the middle
+ for(let i=0;i<IW;i++){const h=ATTIC_EAVE+(ATTIC_RIDGE-ATTIC_EAVE)*(1-Math.abs(i+.5-IW/2)/(IW/2));bx(1,h,.3,i%2?0xe8dcc6:0xefe5d2,i+.5,h/2,-.15,G)}
+ // west knee wall, east low rim
+ bx(.3,ATTIC_EAVE,ID+.3,0xdccfb6,-.15,ATTIC_EAVE/2,ID/2,G);bx(.3,.35,ID+.3,0x8a5a34,IW+.15,.17,ID/2,home4);bx(IW+.6,.35,.3,0x8a5a34,IW/2,.17,ID+.15,home4);
+ // slanted roof rafters (thin beams so the room stays visible) + ridge beam
+ const L=Math.hypot(IW/2,ATTIC_RIDGE-ATTIC_EAVE),ang=Math.atan2(ATTIC_RIDGE-ATTIC_EAVE,IW/2);
+ void L,ang;
+ 0;
+ // low edge (can't walk): crates along both sides
+ for(let z=0;z<ID;z++){iblk4[z*IW]=1;iblk4[z*IW+IW-1]=1}
+ for(let z=1;z<ID;z+=3){bx(.7,.5,.7,0xb8834e,.4,.25,z+.5,home4);bx(.7,.4,.7,0xc98b52,IW-.4,.2,z+.5,home4)}
+ // skylight (tenmado): hangs under the ridge, stars show at night
+ const fr=0x5a3b25;bx(1.7,.08,.1,fr,F4.sky.x,2.9,F4.sky.z-.8,home4);bx(1.7,.08,.1,fr,F4.sky.x,2.9,F4.sky.z+.8,home4);bx(.1,.08,1.7,fr,F4.sky.x-.8,2.9,F4.sky.z,home4);bx(.1,.08,1.7,fr,F4.sky.x+.8,2.9,F4.sky.z,home4);
+ const gl=bx(1.5,.03,1.5,0x14203c,F4.sky.x,2.9,F4.sky.z,home4);gl.material=new THREE.MeshBasicMaterial({color:0x14203c,transparent:true,opacity:.7});
+ const stars=[];for(let k=0;k<9;k++){const m=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xfff1a8}));m.scale.set(.13,.04,.13);m.position.set(F4.sky.x-.55+(k%3)*.55+(k*.07%.1),2.93,F4.sky.z-.55+Math.floor(k/3)*.55);m.rotation.y=k;m.visible=false;home4.add(m);stars.push(m)}
+ home4.userData.stars=stars;home4.userData.sn=5;home4.userData.glass=gl;
+ // round rug under the skylight
+ const rug=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.04,24),mat(0x6f8fc7));rug.position.set(F4.sky.x,.03,F4.sky.z);home4.add(rug);const rug2=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,.05,24),mat(0xf2c14e));rug2.position.set(F4.sky.x,.035,F4.sky.z);home4.add(rug2);
+ // treasure chest
+ bx(.9,.4,.6,0x8a5a34,F4.chest.x,.2,F4.chest.z,home4);bx(.94,.08,.64,0xf2c14e,F4.chest.x,.4,F4.chest.z,home4);bx(.12,.16,.04,0xf2c14e,F4.chest.x,.3,F4.chest.z+.32,home4);
+ const lid=new THREE.Group();lid.position.set(F4.chest.x,.44,F4.chest.z-.3);const lb=bx(.9,.22,.6,0xa56d3e,0,.11,.3,lid);bx(.94,.05,.64,0xf2c14e,0,.1,.3,lid);home4.add(lid);home4.userData.lid=lid;iblk4[1*IW+10]=1;
+ // cushion (3x1 tiles, walk-through blocked)
+ bx(1.8,.3,1,0xde5f7c,F4.cushion.x,.15,F4.cushion.z,home4);bx(1.9,.06,1.1,0xf28fb0,F4.cushion.x,.3,F4.cushion.z,home4);bx(.5,.2,.7,0xffffff,F4.cushion.x-.6,.4,F4.cushion.z,home4);[2,3,4].forEach(x=>iblk4[7*IW+x]=1);
+ // round window with a little island outside
+ const wp=F4.window;const rim=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.1,28),mat(fr));rim.rotation.x=Math.PI/2;rim.position.set(wp.x,1.6,.02);G.add(rim);
+ const sky=new THREE.Mesh(new THREE.CylinderGeometry(.64,.64,.12,28),mat(0x9fd8f5));sky.rotation.x=Math.PI/2;sky.position.set(wp.x,1.6,.04);G.add(sky);
+ bx(1.2,.5,.05,0x3f7fbf,wp.x,1.36,.11,G);bx(.5,.18,.05,0xf2d9a0,wp.x,1.55,.12,G);bx(.3,.16,.05,0x3f9a4e,wp.x-.02,1.7,.13,G);bx(.06,.18,.05,0x8a5a34,wp.x-.02,1.62,.14,G);bx(.34,.1,.05,0xffffff,wp.x+.28,1.95,.12,G);bx(.06,1.3,.06,fr,wp.x,1.6,.15,G);bx(1.3,.06,.06,fr,wp.x,1.6,.15,G);
+ // ladder hole down + rails
+ bx(1,.04,1.1,0x3a2a1a,12.55,.01,.7,home4);for(const x of[12.2,12.9])bx(.07,.9,.07,0xb8834e,x,.45,.25,home4);for(let k=0;k<3;k++)bx(.7,.05,.06,0xe0b77f,12.55,.2+k*.28,.25,home4);iblk4[12]=1;
+ // little lamp
+ const lm=new THREE.MeshLambertMaterial({color:0xfff1c4});lampMats.push(lm);bx(.12,1,.12,0x5a3b25,1.8,.5,ID-.6,home4);const sh=new THREE.Mesh(BOX,lm);sh.scale.set(.4,.4,.4);sh.position.set(1.8,1.15,ID-.6);sh.rotation.y=.6;home4.add(sh);iblk4[(ID-1)*IW+1]=1;
+ h4Light=new THREE.PointLight(0xffd9a0,0,Math.max(IW,ID)*1.6);h4Light.position.set(IW/2,2.4,ID/2);home4.add(h4Light)}
+function floor4Inter(add){add('down3',STAIR4.x,STAIR4.z,1.3,'3かいへ',null,1.2);add('f4sky',F4.sky.x,F4.sky.z,1.4,'てんまど',null,2.2);add('f4chest',F4.chest.x,F4.chest.z+1.1,1.3,'たからばこ',null,1.1);add('f4cushion',F4.cushion.x,F4.cushion.z-1.1,1.4,'クッション',null,1);add('f4window',F4.window.x,F4.window.z+.9,1.3,'まるい まど',null,1.8)}
+function f4Action(k){
+ if(k==='down3')goFloor(3);
+ else if(k==='f4sky'){if(hour()>=19||hour()<4){const n=ri(2,Math.min(9,Math.max(3,lvMax('count'))));home4.userData.sn=n;
+   if(shouldLearn('count')){toast('てんまどから ほしが みえるよ');runQuiz('count','ほしは いくつ？','てんまどの ほしは いくつ みえるかな？ さわって かぞえてみよう',st=>{const bl=[];for(let i=0;i<n;i++){const d=el('button',{class:'it','aria-label':'ほし'},'⭐');d.style.background='#14203c';st.append(d);bl.push(d)}st.append(el('div',{class:'qtip'},'さわると かぞえられるよ'));return counter(bl)},n,numOpts(n,lvMax('count')),c=>c.aloud(),miss=>miss?`そう！ ${n}こ だね`:`せいかい！ ${n}こ だね`).then(ok=>{if(ok)toast('ほしが かぞえられたね！')})}
+   else{toast('てんまどから ほしが きらきら みえるよ');say('てんまどから ほしが きらきら みえるよ',true)}}
+  else{toast('くもが ながれているよ');say('てんまどから そらを みあげたよ。くもが ながれているよ',true)}}
+ else if(k==='f4chest'){if(attOpen()){toast('また あした のぞいてね');say('また あした のぞいてね',true);return}
+  S.attic.day=dayKey();let msg;if(Math.random()<.6){const c=ri(5,10);S.coins+=c;msg=`たからばこから コイン +${c}！`}else{const ks=Object.keys(SEEDS),sk=ks[ri(0,ks.length-1)];S.inv[sk]=(S.inv[sk]||0)+1;msg=`たからばこから ${SEEDS[sk].name}が でてきたよ！`}
+  toast(msg);say(msg.replace('+','プラス'),true);tone(660,.15);setTimeout(()=>tone(880,.2),140);save()}
+ else if(k==='f4cushion'){const c=F4.cushion;homePos.x=c.x;homePos.z=c.z-1;snapCam();sitDown({kind:'cushion',x:c.x-.55,z:c.z,y:.1,face:Math.PI},null);$('#sitMsg').textContent='ごろごろ〜 ふかふか だね';kidText($('#sitMsg'));say('ごろごろ〜',true);homeMons().forEach(m=>m.happy=Math.min(100,m.happy+2))}
+ else if(k==='f4window'){toast('まるい まどから しまが みえるよ。うみが きらきら！');say('まるい まどから しまが とおくに みえるよ。うみが きらきら',true)}}
+function update4F(T){if(!home4||!hHemi)return;h4Hemi.intensity=hHemi.intensity;h4Hemi.color.copy(hHemi.color);h4Sun.intensity=hSun.intensity;if(hLight)h4Light.intensity=hLight.intensity;home4.background.copy(home.background);
+ const ud=home4.userData,night=hour()>=19||hour()<4;ud.stars.forEach((m,i)=>m.visible=night&&i<ud.sn);ud.glass.material.color.setHex(night?0x0b1230:0x9fd8f5);
+ ud.lid.rotation.x=attOpen()?-1.1:0}
 
 /* ---------- HUD ---------- */
 let toastTimer=0;
@@ -3335,7 +3396,7 @@ function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  if(running&&voyage){tickVoyage(dt,T);updateDay(dt);sim(dt);updateBits(dt);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('#toast').style.opacity=0}renderer.render(field,cam);return}
  if(running){
-  movePlayer(dt);updateCam(dt);if(AVE)avCam(dt);update2F();update3F(T);if(SIT)sitTick(dt,T);updateOcc(dt);updateDay(dt);sim(dt);capTick(dt);updateBits(dt);if(scene==='field'){tickFishing(dt,T);tickChop(dt,T);tickSlash(dt,T);updateFalls(dt,T)}cookTick(dt);if(DV)dvTick(dt);if(BUS)busTick(dt);if(STV)stTick(dt);if(!busy())hwTick(dt);updatePets(dt,T);if(scene==='field'){updateDog(dt,T);updateCamp(dt,T)}updateCart(dt);loadCheck(dt);
+  movePlayer(dt);updateCam(dt);if(AVE)avCam(dt);update2F();update3F(T);update4F(T);if(SIT)sitTick(dt,T);updateOcc(dt);updateDay(dt);sim(dt);capTick(dt);updateBits(dt);if(scene==='field'){tickFishing(dt,T);tickChop(dt,T);tickSlash(dt,T);updateFalls(dt,T)}cookTick(dt);if(DV)dvTick(dt);if(BUS)busTick(dt);if(STV)stTick(dt);if(!busy())hwTick(dt);updatePets(dt,T);if(scene==='field'){updateDog(dt,T);updateCamp(dt,T)}updateCart(dt);loadCheck(dt);
   if(scene==='field'){updateWild(dt,T);updateBuddy(dt,T);updateLetters(dt,T);updateNPCs(dt,T);xTick(dt,T);tTick(dt,T)}else if(scene==='home')updateHomeActors(dt,T);else updateArea(dt,T);
   if(FV)fvTick(dt,T);
   crystals.forEach(c=>{if(c.on)c.g.rotation.y+=dt*.8});nodes.forEach(n=>{if(n.type==='star'&&n.ready){const sp=n.g.getObjectByName('spin');if(sp){sp.rotation.y+=dt*1.5;sp.position.y=.7+Math.sin(T*2+n.x)*.1}}});
@@ -3357,7 +3418,7 @@ const AREA_INFO={school:{name:'しょうがっこう',pic:'🏫',how:'bus',col:0
  gym:{name:'ジム',pic:'🏃',how:'bus',col:0x3f7fbf,sub:'かけっこ・なわとび・たいそう・ボールいれ'},
  gran:{name:'じいじと ばあばの いえ',pic:'🏡',how:'bus',col:0xf08a24,sub:'おりょうり・むかしばなし・はたけの こつ'},
  aloha:{name:'アロハじま',pic:'🌺',how:'ship',col:0x45d3dc,sub:'みなみの しま。たからさがし・フラダンス・くじら'}};
-function areaInit(){S.areas=S.areas||{};for(const k in AREA_INFO)S.areas[k]=Object.assign({visits:0,day:0,done:{},stamps:0,certs:0,love:0,best:{},book:{},cnt:{}},S.areas[k]);
+function areaInit(){S.areas=S.areas||{};if(!S.attic||typeof S.attic!=='object'||typeof S.attic.day!=='string')S.attic={day:''};for(const k in AREA_INFO)S.areas[k]=Object.assign({visits:0,day:0,done:{},stamps:0,certs:0,love:0,best:{},book:{},cnt:{}},S.areas[k]);
  ['clock','sub','sort','color','shape','write'].forEach(k=>{if(!Array.isArray(S.edu[k]))S.edu[k]=[0,0]});if(!S.edu.wchars||typeof S.edu.wchars!=='object')S.edu.wchars={};if(!['off','30','60'].includes(S.playAlarm))S.playAlarm='30';
  {const c=S.edu.wcoin;if(!c||typeof c!=='object'||typeof c.d!=='string'||typeof c.n!=='number'||!(c.n>=0))S.edu.wcoin={d:'',n:0}}}
 function areaDay(st){if(st.day!==S.day){st.day=S.day;st.done={}}}
